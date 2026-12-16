@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>異常・4M変化点管理記録</title>
+<meta name="claude:search" content="異常・4M変化点管理記録表をスマホで入力するアプリの試作。作業員が異常・変化点と処置を文章で入力し、課長の確認と品質に関わる事象だけ品管の確認を回し、4M区分を自動で振り分けて月ごとに集計できる。白地に濃い文字、操作は青、要対応や記入漏れは黄色で示す業務フォーム画面。入力はプルダウン中心で、異常内容と処置内容は文章で書き、4M区分は文章から自動で振り分ける。機械は配置図をタップしても選べる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f5f9;--bg2:#fff;--bg3:#e5edf7;--ink:#13202f;--mute:#4c5a6b;--line:#c6d2e1;--acc:#1c5fc2;--dusk:#5a6f8a;--ok:#13202f;--on:#fff;--warn:#ffd400;--wbg:#fff6b3;--wink:#5c4500}
+*{box-sizing:border-box;min-width:0}
+body.worker nav{display:none}body.worker{padding-bottom:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP","Inter",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{margin:0;line-height:1.2}
+header{padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header .who{flex:none}
+header h1{font:600 20px/1.1 "Inter Tight","Noto Sans JP",sans-serif;flex:1 1 200px}
+header small{display:block;font:400 12px "Noto Sans JP";color:var(--mute);margin-top:2px}
+.who{background:var(--bg3);border:1px solid var(--line);color:var(--ink);border-radius:22px;padding:8px 14px;font:inherit;font-size:14px;min-height:44px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.demo{font-size:13px;color:var(--mute);background:var(--bg2);border-left:3px solid var(--dusk);padding:8px 12px;margin-bottom:14px;border-radius:4px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg2);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;padding:10px 4px 12px;min-height:60px;position:relative}
+nav button b{display:block;font:600 18px "Inter Tight";color:inherit}
+nav button[aria-current=true]{color:var(--acc)}
+nav i{position:absolute;top:6px;right:calc(50% - 30px);background:var(--warn);color:var(--ink);font:700 11px/18px Inter;min-width:18px;border-radius:9px;padding:0 5px;font-style:normal}
+section[hidden]{display:none}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2 span:not([data-i]){font:600 13px "Inter Tight";background:var(--bg3);color:var(--mute);border-radius:12px;padding:2px 9px}
+label.f,div.f{display:block;margin-bottom:14px}
+.lb{display:block;font-size:14px;color:var(--mute);margin-bottom:5px}.lb em{color:var(--acc);font-style:normal;font-size:12px;margin-left:6px}
+.hm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}
+select:not([multiple]){appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%278%27%3E%3Cpath d=%27M1 1l5 5 5-5%27 fill=%27none%27 stroke=%27%235a4e62%27 stroke-width=%272%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+.sub-in{margin-top:8px}
+.dw{position:relative}.dshow{background:#fff;border:1px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.dw input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.dw:focus-within .dshow{outline:2px solid var(--acc);outline-offset:1px}.bad .dshow{outline:2px solid var(--acc)}
+.map{position:relative;margin-bottom:14px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;cursor:pointer}.map img{display:block;width:100%;height:auto}
+.map i{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:3px solid var(--acc);border-radius:50%;pointer-events:none}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1}.tabs button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}.mapw{overflow-x:auto;margin-bottom:14px;border:1px solid var(--line);border-radius:8px}.mapw .map{min-width:620px;margin:0;border:0;border-radius:0}textarea.sub-in{min-height:64px}
+label.f>span{display:block;font-size:14px;color:var(--mute);margin-bottom:5px}
+label.f>span em{color:var(--acc);font-style:normal;font-size:12px;margin-left:6px}
+input,textarea,select{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:11px 12px;font:inherit;font-size:16px;min-height:46px}
+textarea{min-height:92px;resize:vertical}
+#note,#actNote{line-height:1.6}
+#note::placeholder,#actNote::placeholder{color:#c9ced6;opacity:1;font-size:14px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:420px){.row3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg button,.chip{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;font:inherit;font-size:15px;min-height:48px;padding:6px}
+.seg button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;padding:6px 12px;font-size:14px}
+.err{outline:2px solid var(--warn)!important}
+.msg{color:var(--wink);font-weight:700;font-size:13px;margin-top:4px;display:none}
+.bad input,.bad textarea,.bad select,.bad .dshow,.bad .seg button{background-color:var(--wbg)!important;border-color:#d9b300!important}
+.bad textarea.sub-in{background-color:#fff!important;border-color:var(--line)!important}
+.bad .msg{display:block}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:15px}
+.chk input{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--acc)}
+.alert{background:var(--warn);color:var(--ink);border-radius:8px;padding:10px 12px;font-weight:700;font-size:14px;margin:6px 0 4px}
+.btn{background:var(--acc);color:var(--on);border:0;border-radius:10px;font:700 16px "Noto Sans JP";min-height:52px;padding:0 20px;width:100%}
+.btn.sub{background:var(--bg3);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{width:auto;min-height:44px;font-size:14px;padding:0 14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns .btn{flex:1 1 140px}
+.later{display:flex;gap:6px;margin-bottom:12px}
+.later button{flex:1}
+.list .it{display:block;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;color:var(--ink);font:inherit}
+.it .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.auto{font-size:14px;color:var(--ink);background:var(--warn);border-radius:8px;padding:8px 12px;margin:-4px 0 14px}.auto b{color:var(--ink)}
+.it .ct{margin:6px 0 4px;font-size:15px;overflow-wrap:anywhere}
+.st{font-size:12px;font-weight:700;border-radius:12px;padding:2px 9px;background:var(--bg3);color:var(--ink);white-space:nowrap}
+.st.todo{background:var(--warn);color:var(--ink)}
+.st.done{background:var(--ok);color:var(--on)}
+.st.m4{background:none;border:1px solid var(--dusk);color:var(--mute)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:8px}
+.flow span{height:6px;border-radius:3px;background:var(--line)}
+.flow span.on{background:var(--ok)}
+.flow span.now{background:var(--warn)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters>*{flex:1 1 140px;width:auto}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 10px;margin:0 0 12px;font-size:15px}
+dt{color:var(--mute);font-size:13px;padding-top:2px}
+dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.steps{list-style:none;margin:0 0 14px;padding:0}
+.steps li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:6px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.steps li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--line);margin-top:4px}
+.steps li.on::before{background:var(--ok);border-color:var(--ok)}
+.steps li.now::before{border-color:#d9b300;background:var(--warn)}
+.steps small{color:var(--mute)}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+@media(max-width:480px){.big{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.big div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.big b{display:block;font:300 34px/1 "Inter Tight";margin-bottom:4px}
+.big .hot{background:var(--wbg);border-color:#d9b300}.big .hot b{color:var(--wink)}
+.big span{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--mute);font-weight:400;font-size:13px}
+td.h{font-weight:700;text-align:left}
+.heat{border-radius:6px;display:block;padding:6px 0;font:600 16px "Inter Tight"}
+.bars .b{display:grid;grid-template-columns:minmax(6.5em,40%) minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin-bottom:6px}
+.bars .b>div{height:14px;background:var(--bg3);border-radius:7px;overflow:hidden}
+.bars .b>div i{display:block;height:100%;background:var(--acc)}
+.bars .b span:last-child{text-align:right;font-family:"Inter Tight"}
+.empty{color:var(--mute);text-align:center;padding:30px 0;font-size:14px}
+.dlg{position:fixed;inset:0;background:rgba(29,20,32,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.dlg[hidden]{display:none}
+.dlg>div{background:var(--bg2);border:1px solid var(--line);border-radius:16px 16px 0 0;width:100%;max-width:760px;max-height:92vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.dlg h3{font-size:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.x{background:none;border:0;color:var(--mute);font-size:28px;line-height:1;min-width:44px;min-height:44px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ok);color:var(--on);padding:10px 18px;border-radius:22px;font-weight:700;font-size:14px;z-index:10;max-width:90vw}
+.toast[hidden]{display:none}
+.ret{background:var(--wbg);border:1px solid #d9b300;border-radius:8px;padding:10px;margin-bottom:12px;font-size:14px}
+.hint{font-size:13px;color:var(--mute);margin:-6px 0 12px}
+@media(prefers-reduced-motion:no-preference){.toast{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span data-i="title">異常・4M変化点管理記録</span></h1>
+  <select class="who" id="lang" aria-label="言語 / Bahasa / Idioma" style="width:auto"><option value="ja">日本語</option><option value="id">Bahasa Indonesia</option><option value="es">Español</option></select>
+  <button class="who" id="who" type="button">利用者を選択</button>
+</header>
+<main>
+  <p class="demo" id="demoNote" hidden data-i="demo">試作版です。入力はこの端末の中だけに保存されます。名前・データはサンプルです。</p>
+
+  <section id="v-input">
+    <div id="myRet"></div>
+    <form id="form" novalidate>
+      <div class="ret" id="retBox" hidden></div>
+      <div class="card">
+        <h2><span data-i="sec1">異常・変化点</span> <span>1/2</span></h2>
+        <p class="hint" style="margin:-4px 0 12px"><span data-i="writer">記入者</span>：<b id="writer" style="color:var(--ink)"></b><span id="writerHint" data-i="writerHint">（右上で変更）</span></p>
+        <div class="row">
+          <label class="f" data-k="date"><span><span data-i="date">日付</span><em data-i="req">必須</em></span><div class="dw"><div class="dshow" id="dateShow"></div><input type="date" id="date" aria-label="日付"></div><div class="msg" data-i="m_date">日付を選んでください</div></label>
+          <div class="f" data-k="time"><span class="lb"><span data-i="time">発生時刻</span><em data-i="req">必須</em></span><div class="hm"><select id="timeH" aria-label="発生 時"></select><b>:</b><select id="timeM" aria-label="発生 分"></select></div><div class="msg" data-i="m_time">発生時刻を選んでください</div></div>
+        </div>
+        <div class="row">
+          <div class="f" data-k="part"><span class="lb"><span data-i="part">品番</span><em data-i="req">必須</em></span><select id="part" aria-label="品番"></select><input id="partX" class="sub-in" data-ph="partPh" placeholder="品番を入力" hidden><div class="msg" data-i="m_part">品番を選んでください</div></div>
+          <div class="f" data-k="process"><span class="lb"><span data-i="process">工程</span><em data-i="req">必須</em></span><select id="process" aria-label="工程"></select><div class="msg" data-i="m_process">工程を選んでください</div></div>
+        </div>
+        <div class="f" data-k="machine"><span class="lb"><span data-i="machine">機械№</span><em id="machReq" data-i="req">必須</em></span><div class="hm" style="grid-template-columns:minmax(0,1fr) auto"><select id="machine" aria-label="機械№"></select><button type="button" class="btn sm sub" id="mapBtn" data-i="map">配置図</button></div><input id="machineX" class="sub-in" data-ph="machPh" placeholder="機械№を入力（例：5-1）" hidden><div class="msg" data-i="m_machine">機械№を選んでください（配置図からも選べます）</div></div>
+        <label class="f" data-k="event"><span><span data-i="content">異常内容・変化点内容</span><em data-i="req">必須</em></span><textarea rows="3" style="min-height:240px" id="note" data-ph="contentPh" placeholder="例1：主軸から異音が発生したので機械を停止した&#10;&#10;例2：外径荒のCHIPが欠けたのでバリが発生して不良品が発生した"></textarea><div class="msg" data-i="m_content">内容を3文字以上で書いてください</div></label>
+        <p class="hint" data-i="langOk">日本語以外（インドネシア語・スペイン語）で書いても大丈夫です。自動で日本語に翻訳して記録します。</p>
+        <div class="auto" id="autoBox" hidden></div>
+      </div>
+
+      <div class="card">
+        <h2><span data-i="sec2">結果・処置</span> <span>2/2</span></h2>
+        <div id="actBox">
+          <div class="row">
+            <div class="f" data-k="actTime"><span class="lb"><span data-i="actTime">対応時刻</span><em data-i="req">必須</em></span><div class="hm"><select id="actH" aria-label="対応 時"></select><b>:</b><select id="actM" aria-label="対応 分"></select></div><div class="msg" data-i="m_actTime">発生時刻より後の時刻を選んでください</div></div>
+            <div class="f" data-k="ng"><span class="lb"><span data-i="ng">NG数</span><em data-i="ngNote">NGが出た場合</em></span><select id="ng" aria-label="NG数"></select><input id="ngX" class="sub-in" type="number" inputmode="numeric" min="51" data-ph="qty" placeholder="数量" hidden><div class="msg" data-i="m_ng">数量を整数で入れてください</div></div>
+          </div>
+          <div class="f" data-k="action"><span class="lb"><span data-i="action">結果内容・処置内容</span><em data-i="req">必須</em></span><textarea rows="4" style="min-height:240px" id="actNote" aria-label="結果内容・処置内容" data-ph="actPh" placeholder="例1：ベアリングを交換した&#10;&#10;例2：監督者（タケさん）へ連絡してCHIPの交換をしてもらいました。高橋さんへ寸法確認をお願いして、交換前後の寸法を確認してもらいました。"></textarea><div class="msg" data-i="m_action">処置内容を3文字以上で書いてください</div></div>
+        </div>
+      </div>
+      <button class="btn" type="submit" id="submitBtn">内容を確認する</button>
+    </form>
+    <div class="card" id="myCard" style="margin-top:18px"><h2 id="mineT"></h2><div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:10px"><button type="button" class="chip" id="mPrev" aria-label="前の月" style="min-width:52px;font-size:22px">‹</button><b id="mLab" style="text-align:center;font-size:17px"></b><button type="button" class="chip" id="mNext" aria-label="次の月" style="min-width:52px;font-size:22px">›</button></div><p class="hint" id="mineH" style="margin:-4px 0 10px"></p><div class="list" id="mineList"></div></div>
+  </section>
+
+  <section id="v-list" hidden>
+    <div class="filters">
+      <input type="month" id="lMonth" aria-label="月">
+      <select id="lStatus" aria-label="状態"><option value="" data-i="allSt">すべての状態</option></select>
+      <select id="lMine" aria-label="範囲"><option value="" data-i="allPpl">全員分</option><option value="me" data-i="mine">自分の入力のみ</option></select>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="v-appr" hidden>
+    <div class="card" id="apprHead"></div>
+    <div class="list" id="apprList"></div>
+  </section>
+
+  <section id="v-sum" hidden>
+    <div class="filters">
+      <input type="month" id="sMonth" aria-label="集計月">
+      <select id="sDept" aria-label="部署"></select>
+    </div>
+    <div class="big" id="kpi"></div>
+    <div class="card"><h2>4M区分 × 種類</h2><div class="scroll"><table id="matrix"></table></div></div>
+    <div class="card"><h2>処置区分別（自動で振り分け）</h2><div class="bars" id="byAct"></div></div>
+    <div class="card"><h2>状態別</h2><div class="bars" id="byStatus"></div></div>
+    <div class="card"><h2>機械別（件数上位）</h2><div class="bars" id="byMach"></div></div>
+    <div class="card"><h2>データの書き出し</h2>
+      <p class="hint" style="margin:0 0 10px">表計算に貼り付けられる形（タブ区切り）でコピーします。</p>
+      <button class="btn sub" type="button" id="copyBtn">この月のデータをコピー</button>
+    </div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button type="button" data-v="input" aria-current="true"><b>＋</b><span data-i="n_input">入力</span></button>
+  <button type="button" data-v="list"><b>≡</b><span data-i="n_list">一覧</span></button>
+  <button type="button" data-v="appr"><b>✓</b><span data-i="n_appr">承認</span><i id="badge" hidden></i></button>
+  <button type="button" data-v="sum"><b>∑</b><span data-i="n_sum">集計</span></button>
+</nav>
+
+<div class="dlg" id="dlg" hidden><div id="dlgBody"></div></div>
+<div class="toast" id="toast" hidden></div>
+<datalist id="partList"></datalist><datalist id="procList"></datalist><datalist id="machList"></datalist>
+
+<script>
+{
+const ITEMS={
+  '加工':{'人':[['新人教育','助っ人（応援）'],['部署異動','配置変更'],['助っ人（応援）','出戻り（一か月以上振り）']],
+    '設備':[['設備、工具、治具等の新設'],['改造','故障(修理)','定期交換','レイアウト変更'],['遊休設備再稼働']],
+    '材料':[['新規材料','過去に例のない不良発生'],['粗材変更（更新品/トライ品/メーカー変更）'],['再発不良','半年以上保管']],
+    '方法':[['初めての製造','初めての検査','初めての管理'],['製造条件','標準作業の変更','トライ'],['半年以上間隔が空いた作業']]},
+  '鋳造':{'人':[['新人教育','助っ人（応援）'],['部署異動','配置変更'],['助っ人（応援）','出戻り（一か月以上振り）']],
+    '設備':[['設備、工具、治具等の新設'],['改造','故障(修理)','定期交換'],['遊休設備再稼働']],
+    '材料':[['新規の原材料、副資材','過去に例のない不良発生'],['原材料、副資材の変更'],['再発不良','半年以上保管']],
+    '方法':[['初めての製造','初めての検査','初めての管理'],['製造条件変更','標準作業の変更','トライ'],['半年以上間隔が空いた作業']]}
+};
+const OTHER='その他（直接入力）';
+/* ---------- 画面の言語（作業員向けの画面を翻訳。承認・集計の中身は日本語） ---------- */
+const I18N={
+ id:{title:'Catatan Abnormal & Perubahan 4M',mineT:'Catatan yang sudah saya kirim',mineNone:'Tidak ada catatan yang dikirim pada bulan ini.',mineH:'Ketuk untuk melihat isinya.',lineAll:'seluruh line',demo:'Versi uji coba. Data hanya disimpan di perangkat ini. Nama dan data adalah contoh.',sec1:'Abnormal / Perubahan',writer:'Penulis',writerHint:' (ubah di kanan atas)',date:'Tanggal',req:'Wajib',time:'Jam kejadian',part:'No. part',process:'Proses',machine:'No. mesin',map:'Denah',content:'Isi abnormal / perubahan',contentPh:'Contoh 1: Ada suara aneh dari spindle, mesin dihentikan\n\nContoh 2: CHIP kasar diameter luar pecah, sehingga muncul burr dan terjadi produk NG',langOk:'Boleh ditulis dalam bahasa Indonesia. Akan diterjemahkan otomatis ke bahasa Jepang.',sec2:'Hasil / Tindakan',actTime:'Jam tindakan',ng:'Jumlah NG',ngNote:'jika ada NG',action:'Hasil / tindakan',actPh:'Contoh 1: Bearing diganti\n\nContoh 2: Menghubungi pengawas (Take) dan CHIP diganti. Meminta Takahashi memeriksa ukuran sebelum dan sesudah penggantian.',actPhReq:'Tulis tindakan (wajib)',partPh:'Tulis no. part',machPh:'Tulis no. mesin (contoh: 5-1)',qty:'Jumlah',m_date:'Pilih tanggal',m_time:'Pilih jam kejadian',m_part:'Pilih no. part',m_process:'Pilih proses',m_machine:'Pilih no. mesin (bisa dari denah)',m_content:'Tulis minimal 3 karakter',m_actTime:'Pilih jam setelah jam kejadian',m_ng:'Isi jumlah dengan angka bulat',m_action:'Tulis tindakan minimal 3 karakter',n_input:'Input',n_list:'Daftar',n_appr:'Persetujuan',n_sum:'Rekap',allSt:'Semua status',allPpl:'Semua orang',mine:'Hanya milik saya',sel:'Pilih',selPh:'Silakan pilih',hour:'--',min:'--',ng0:'Tidak ada (0)',ng51:'51 atau lebih (isi manual)',other:'Lainnya (isi manual)',submit:'Periksa isi',submitEdit:'Periksa perbaikan',confirmQ:'Kirim dengan isi ini?',back:'Perbaiki',send:'Kirim',sent:'Terkirim',errN:'Ada {n} isian kosong / salah',qc:'Berkaitan dengan dimensi / kebocoran / trial / produk pertama. Hubungi bagian QC.',pickT:'Pilih pengguna',pickH:'Pilih nama Anda. Disimpan di perangkat ini.',none:'Belum dipilih',mapT:'Pilih dari denah',mapH:'Ketuk mesin yang Anda kerjakan (bisa digeser ke samping).',mapMiss:'Ketuk posisi mesin',mapPick:'Mesin {c} dipilih',ret:'Dikembalikan',retFix:'Perbaiki isinya lalu kirim lagi.',editT:'Perbaiki catatan',fix:'Perbaiki',myT:'Perlu tindakan Anda',myH:'Catatan Anda yang dikembalikan oleh atasan.',noTodo:'Tidak ada catatan yang perlu ditindak',empty:'Tidak ada catatan',d_who:'Bagian / nama',d_dt:'Tanggal / jam',d_pp:'No. part / proses',d_m:'No. mesin',d_c:'Abnormal / perubahan',d_a:'Tindakan',d_ng:'Jumlah NG',d_qc:'Lapor QC',d_qcv:'Perlu dicek QC',notYet:'Belum diisi',
+  st:{'差戻し':'Dikembalikan','処置待ち':'Menunggu tindakan','課長確認待ち':'Menunggu kepala seksi','品管確認待ち':'Menunggu QC','完了':'Selesai'},
+  act:{'調整して加工再開':'Disetel lalu produksi dilanjutkan','刃具・CHIP交換して再開':'Ganti tool / chip lalu dilanjutkan','保全が修理し加工再開':'Diperbaiki maintenance lalu dilanjutkan','初品確認OK・量産再開':'Cek produk pertama OK, produksi dilanjutkan','全数検査・選別した':'Inspeksi 100% / sortir','不良品を隔離した':'Produk NG dipisahkan','品質管理課へ連絡・判断待ち':'Lapor ke QC, menunggu keputusan','指導者が付いて作業した':'Bekerja didampingi pelatih','標準作業書を確認して作業した':'Cek instruksi kerja standar lalu bekerja','監視強化（抜取頻度アップ）':'Pengawasan diperketat (sampling lebih sering)'}},
+ es:{title:'Registro de anomalías y cambios 4M',mineT:'Mis registros enviados',mineNone:'No hay registros enviados en este mes.',mineH:'Toque para ver el contenido.',lineAll:'toda la línea',demo:'Versión de prueba. Los datos se guardan solo en este dispositivo. Nombres y datos de ejemplo.',sec1:'Anomalía / Cambio',writer:'Registrado por',writerHint:' (cambiar arriba a la derecha)',date:'Fecha',req:'Obligatorio',time:'Hora del suceso',part:'N.º de pieza',process:'Proceso',machine:'N.º de máquina',map:'Plano',content:'Descripción de la anomalía / cambio',contentPh:'Ej. 1: Ruido anormal en el husillo, se detuvo la máquina\n\nEj. 2: Se rompió el CHIP de desbaste del diámetro exterior, salió rebaba y hubo piezas NG',langOk:'Puede escribir en español. Se traducirá automáticamente al japonés.',sec2:'Resultado / Acción',actTime:'Hora de la acción',ng:'Cantidad NG',ngNote:'si hay NG',action:'Resultado / acción tomada',actPh:'Ej. 1: Se cambió el rodamiento\n\nEj. 2: Avisé al supervisor (Take) y cambió el CHIP. Pedí a Takahashi revisar las medidas antes y después del cambio.',actPhReq:'Escriba la acción (obligatorio)',partPh:'Escriba el n.º de pieza',machPh:'Escriba el n.º de máquina (ej.: 5-1)',qty:'Cantidad',m_date:'Elija la fecha',m_time:'Elija la hora del suceso',m_part:'Elija el n.º de pieza',m_process:'Elija el proceso',m_machine:'Elija la máquina (también en el plano)',m_content:'Escriba al menos 3 caracteres',m_actTime:'Elija una hora posterior al suceso',m_ng:'Escriba un número entero',m_action:'Escriba la acción (al menos 3 caracteres)',n_input:'Registrar',n_list:'Lista',n_appr:'Aprobación',n_sum:'Resumen',allSt:'Todos los estados',allPpl:'Todos',mine:'Solo los míos',sel:'Elegir',selPh:'Seleccione',hour:'--',min:'--',ng0:'Ninguno (0)',ng51:'51 o más (escribir)',other:'Otro (escribir)',submit:'Revisar',submitEdit:'Revisar corrección',confirmQ:'¿Enviar con este contenido?',back:'Corregir',send:'Enviar',sent:'Enviado',errN:'Hay {n} campos vacíos o incorrectos',qc:'Relacionado con dimensiones / fuga / prueba / primera pieza. Avise a Control de Calidad.',pickT:'Elegir usuario',pickH:'Elija su nombre. Se guarda en este dispositivo.',none:'Sin elegir',mapT:'Elegir en el plano',mapH:'Toque la máquina en la que trabajó (puede desplazarse hacia los lados).',mapMiss:'Toque la posición de una máquina',mapPick:'Máquina {c} seleccionada',ret:'Devuelto',retFix:'Corrija el contenido y envíelo de nuevo.',editT:'Corregir registro',fix:'Corregir',myT:'Pendiente para usted',myH:'Sus registros devueltos por un supervisor.',noTodo:'No hay registros pendientes',empty:'No hay registros',d_who:'Sección / nombre',d_dt:'Fecha / hora',d_pp:'Pieza / proceso',d_m:'N.º de máquina',d_c:'Anomalía / cambio',d_a:'Acción',d_ng:'Cantidad NG',d_qc:'Aviso a Calidad',d_qcv:'Requiere revisión de Calidad',notYet:'Sin registrar',
+  st:{'差戻し':'Devuelto','処置待ち':'Esperando acción','課長確認待ち':'Esperando gerente','品管確認待ち':'Esperando Calidad','完了':'Completado'},
+  act:{'調整して加工再開':'Ajustado y se reanudó','刃具・CHIP交換して再開':'Cambio de herramienta / inserto y se reanudó','保全が修理し加工再開':'Mantenimiento reparó y se reanudó','初品確認OK・量産再開':'Primera pieza OK, se reanudó la producción','全数検査・選別した':'Inspección al 100 % / selección','不良品を隔離した':'Se apartaron las piezas NG','品質管理課へ連絡・判断待ち':'Avisado a Calidad, esperando decisión','指導者が付いて作業した':'Trabajó con un instructor','標準作業書を確認して作業した':'Revisó la instrucción de trabajo estándar','監視強化（抜取頻度アップ）':'Más control (muestreo más frecuente)'}}
+};
+const JA={mineT:'送信した記録',mineNone:'この月に送信した記録はありません。',mineH:'タップすると送信した内容を確認できます。',lineAll:'ライン全体',sel:'選択',selPh:'選択してください',hour:'時',min:'分',ng0:'なし（0）',ng51:'51以上（直接入力）',other:'その他（直接入力）',submit:'内容を確認する',submitEdit:'修正内容を確認する',confirmQ:'この内容で送りますか？',back:'修正する',send:'送信する',sent:'送信しました',errN:'未入力・誤りが {n} か所あります',qc:'寸法・流出・トライ／初品に関わる内容です。品質管理課へ連絡してください。',pickT:'利用者を選択',pickH:'自分の名前を選んでください。この端末に記憶します。',none:'未選択',mapT:'配置図から選ぶ',mapH:'作業した機械をタップしてください（横にスクロールできます）。',mapMiss:'機械の位置をタップしてください',mapPick:'機械№ {c} を選びました',ret:'差戻し',retFix:'内容を直して、もう一度送ってください。',editT:'記録の修正',fix:'修正する',myT:'あなたの対応待ち',myH:'確認は課長と品管が行います。下は自分の記録のうち、差し戻されたものです。',noTodo:'対応が必要な記録はありません',empty:'この条件の記録はありません',d_who:'部署・名前',d_dt:'日時',d_pp:'品番／工程',d_m:'機械№',d_c:'異常・変化点',d_a:'処置',d_ng:'NG数',d_qc:'品管連絡',d_qcv:'品管確認が必要',notYet:'未記入',actPh:'例1：ベアリングを交換した\n\n例2：監督者（タケさん）へ連絡してCHIPの交換をしてもらいました。高橋さんへ寸法確認をお願いして、交換前後の寸法を確認してもらいました。',actPhReq:'処置内容を書いてください（必須）',st:{},act:{}};
+let LANG=(()=>{try{return JSON.parse(localStorage.getItem('q33.lang'))||'ja'}catch(e){return 'ja'}})();
+const t=(k,v)=>{let x=(LANG!=='ja'&&I18N[LANG]&&I18N[LANG][k])||JA[k]||k;if(v)for(const [a,b] of Object.entries(v))x=x.replace('{'+a+'}',b);return x};
+const tSt=st=>(LANG!=='ja'&&I18N[LANG].st[st])||st;
+const tAct=a=>(LANG!=='ja'&&I18N[LANG].act[a])||a;
+const JA_HTML={};
+function applyLang(){
+  document.documentElement.lang=LANG;
+  $$('[data-i]').forEach(e=>{const k=e.dataset.i;if(!(k in JA_HTML))JA_HTML[k]=e.textContent;e.textContent=LANG==='ja'?JA_HTML[k]:(I18N[LANG][k]||JA_HTML[k])});
+  $$('[data-ph]').forEach(e=>{const k='ph_'+e.dataset.ph;if(!(k in JA_HTML))JA_HTML[k]=e.placeholder;e.placeholder=LANG==='ja'?JA_HTML[k]:(I18N[LANG][e.dataset.ph]||JA_HTML[k])});
+  $('#lang').value=LANG;
+}
+const isJa=x=>/[぀-ヿ一-龯]/.test(x||'');
+const cJa=r=>r.contentJa||r.content;
+const aJa=r=>r.actionSel?r.actionSel+((r.actionNoteJa||r.actionNote)?'：'+(r.actionNoteJa||r.actionNote):''):(r.actionNoteJa||r.action);
+/* 処置内容の区分（作業員は選ばない。文章から自動で振り分けて集計に使う） */
+const ACT_RULES=[['刃具・CHIP交換',['刃具','チップ','chip','ドリル','インサート','バイト','工具交換']],['清掃・切粉除去',['掃除','清掃','ヘドロ','切粉','切り粉','除去','拭']],['修理・部品交換',['修理','ベアリング','部品交換','交換','保全']],['調整・補正',['調整','補正','オフセット','芯出','締め']],['全数検査・選別',['全数','選別']],['不良品の隔離',['隔離','分け','廃棄']],['品管へ連絡',['品管','品質管理']],['初品・寸法確認',['初品','寸法','測定','確認ok','ok']],['指導・教育',['指導','教育','付き添']],['標準作業の確認',['標準作業','手順書','作業書']],['監視強化',['監視','抜取','頻度']],['再起動・リセット',['再起動','リセット','復旧','再開']]];
+const classifyAct=x=>{const v=(x||'').toLowerCase();const h=ACT_RULES.find(([,ws])=>ws.some(w=>v.includes(w)));return h?h[0]:'その他'};
+const actCat=r=>r.actionCat||(r.action?classifyAct(r.actionNoteJa||r.action):'');
+/* プルダウンの選択肢（本番はスプレッドシートの「リスト」「事象」シートで管理。品番・工程は作業日報と共通） */
+const DEFAULT_LISTS={
+  part:['RD2287B-002','RD2245B-011','RD2364A-001','RD2379B-010','RD4057A-000','RD2364A-011','VA4','ZX2','ZVP','82A-F10','82A-F10HZ1'],
+  process:['捨て加工','1工程','2工程','1.2工程','ブローチ工程','マシニング工程','研磨工程'],
+  machine:['1', '2', '3', '4', '5-1', '5-2', '5-3', '6-1', '6-2', '6-3', '7', '8-1', '8-2', '8-3', '9-1', '9-2', '9-3', '10-1', '10-2', '10-3', '11-1', '11-2', '12-1', '12-2', '12-3', '12-4', '13-1', '13-2', '13-3', '13-4', '14-1', '14-2', '14-3', '14-4', '14-5', '14-6', '試作MC①', '試作MC②'],
+  machineName:['CL-25B-1491', 'RL-2500 RL251CA0012', 'RL-2500 RL251BK0008', 'CL-25-1971', 'CL25-1624', 'CL-25B-1494', 'NL255150710', 'NL255150703', 'NL255150702', 'NL255150709', 'NAKAJIMAブローチ', 'CL-253BA0372', 'CL-253-CF0533', 'CL-253-CB0504', 'CL-25-1957', 'CL-253-200', 'CL-253-AK0354', 'CL-20A №651', 'CL-201Cl0908', 'SEISHINKIKOブローチ', 'NLX2500/500 NL258190318', 'ROBODRILL a-D14 MiB-5', 'ZL-250EA0393', 'ZL-250EA0394', 'MV40E-1172', '縦ブローチ', 'CL2000B-CL201CG0824', 'AL-2BM №1367', '横ブローチ', 'SEISHINKIKOブローチ', 'CL-253A-29', 'CL-25-1661', 'NLX2500/500 NL258190319', '', '', '', 'VB53a 265', 'VB53a 266'],
+  action:['調整して加工再開','刃具・CHIP交換して再開','保全が修理し加工再開','初品確認OK・量産再開','全数検査・選別した','不良品を隔離した','品質管理課へ連絡・判断待ち','指導者が付いて作業した','標準作業書を確認して作業した','監視強化（抜取頻度アップ）'],
+  events:[
+    ['設備','異音・振動','設備','異常',0],['設備','機械停止・アラーム','設備','異常',0],['設備','故障・修理','設備','変更',0],['設備','定期交換','設備','変更',0],['設備','改造','設備','変更',0],['設備','レイアウト変更','設備','変更',0],['設備','設備・工具・治具の新設','設備','はじめて',0],['設備','遊休設備の再稼働','設備','久しぶり',0],
+    ['人','新人が作業開始（新人教育）','人','はじめて',0],['人','助っ人（応援）が作業','人','はじめて',0],['人','部署異動・配置変更','人','変更',0],['人','出戻り（一か月以上振り）','人','久しぶり',0],
+    ['材料','新規材料の使用','材料','はじめて',0],['材料','過去に例のない不良発生','材料','はじめて',0],['材料','粗材変更（更新品/トライ品/メーカー変更）','材料','変更',0],['材料','素材不良（ス・ダコン・バリ・コブ・ワレ）','材料','異常',0],['材料','再発不良','材料','久しぶり',0],['材料','半年以上保管品の使用','材料','久しぶり',0],
+    ['方法','初めての製造・検査','方法','はじめて',0],['方法','製造条件の変更','方法','変更',0],['方法','標準作業の変更','方法','変更',0],['方法','トライ・初品','方法','変更',1],['方法','半年以上間隔が空いた作業','方法','久しぶり',0],
+    ['不良・異常','加工不良（高さ・ダコン・内径・バリ・むしれ）','','異常',0],['不良・異常','寸法異常','','異常',1],['不良・異常','不良品流出の可能性','','異常',1]
+  ].map(([g,e,m4,kind,qc])=>({g,e,m4,kind,qc:!!qc}))
+};
+let LISTS=DEFAULT_LISTS;
+const M4=['人','設備','材料','方法'], KINDS=['はじめて','変更','久しぶり','異常'];
+const STEPS=['入力','課長確認','品管確認','完了'];
+const STATUS=['処置待ち','課長確認待ち','品管確認待ち','完了'];
+const CLEAR={retComment:'',retBy:'',mgrBy:'',mgrAt:'',mgrComment:'',qaBy:'',qaAt:'',qaComment:''};
+const ROLE_DO={'課長':'課長確認待ち','部長':'課長確認待ち','品管':'品管確認待ち'};
+
+/* ---------- 4M区分の自動振り分け（キーワード判定。課長が確認時に修正できる） ---------- */
+const KW={
+  m4:{'人':['新人','応援','助っ人','異動','配置','作業者','担当者','出戻り','交代','休み','欠勤','教育','不慣れ'],
+      '設備':['設備','機械','治具','工具','刃物','チップ','ドリル','主軸','修理','故障','異音','金型','造型機','レイアウト','保全','ベアリング','モーター','チャック','ホルダ','センサ','油圧','停止','アラーム','定期交換','改造','新設','再稼働'],
+      '材料':['材料','粗材','素材','鋳物','ロット','メーカー','副資材','原材料','保管','材質','硬さ','巣','仕入'],
+      '方法':['条件','手順','標準作業','検査','トライ','初品','プログラム','作業方法','製造方法','段取','加工方法','回転数','送り','測定方法']},
+  kind:{'はじめて':['初めて','はじめて','新人','新規','新設','初回','過去に例'],
+      '変更':['変更','交換','修理','故障','改造','異動','配置','切替','切り替','更新','メーカー','レイアウト','条件','トライ'],
+      '久しぶり':['久しぶり','ぶり','振り','再稼働','出戻り','半年','再発','保管','遊休']}
+};
+const QKW=['寸法','公差','流出','トライ','初品','外径','内径','穴径','面粗','dimensi','ukuran','toleransi','bocor','trial','dimensión','dimension','tolerancia','medida','fuga','prueba','primera pieza'];
+function classify(text,dept){
+  const t=(text||'').toLowerCase();const hit=ws=>ws.filter(w=>t.includes(w)).length;
+  const best=o=>{let k='',n=0;for(const [a,ws] of Object.entries(o)){const h=hit(ws);if(h>n){n=h;k=a}}return k};
+  const kind=best(KW.kind)||'異常', m4=best(KW.m4)||(kind==='久しぶり'?'方法':'設備');
+  return {m4,kind,item:matchItem(dept,m4,kind,t),qcNeed:QKW.some(w=>t.includes(w))};
+}
+function matchItem(dept,m4,kind,t){
+  if(kind==='異常')return '異常発生';
+  const list=ITEMS[dept][m4][KINDS.indexOf(kind)];
+  return list.map(x=>[x,x.split(/[、（）/()・ ]/).filter(w=>w.length>1&&t.includes(w.replace(/[等の]+$/,''))).length]).sort((a,b)=>b[1]-a[1])[0][0];
+}
+function classifyEv(event,note,dept){
+  const ev=LISTS.events.find(x=>x.e===event);
+  if(!ev)return classify(note,dept);
+  const m4=ev.m4||(note?classify(note,dept).m4:'設備');
+  return {m4,kind:ev.kind,item:matchItem(dept,m4,ev.kind,ev.e+note),qcNeed:ev.qc||QKW.some(w=>note.includes(w))};
+}
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const WD='日月火水木金土';
+const fmtD=d=>{if(!d)return '';const [y,m,dd]=d.split('-').map(Number);const w=new Date(y,m-1,dd).getDay();return typeof LANG!=='undefined'&&LANG!=='ja'?`${y}/${pad(m)}/${pad(dd)} (${({id:['Min','Sen','Sel','Rab','Kam','Jum','Sab'],es:['dom','lun','mar','mié','jue','vie','sáb']})[LANG][w]})`:`${y}/${pad(m)}/${pad(dd)}（${WD[w]}）`};
+const nowStamp=()=>today()+' '+nowT();
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+function status(r){
+  if(!r.action) return '処置待ち';
+  if(!r.mgrBy) return '課長確認待ち';
+  if(r.qcNeed && !r.qaBy) return '品管確認待ち';
+  return '完了';
+}
+
+/* ---------- データの保存先：Apps Script があればスプレッドシート、無ければ端末内（デモ） ---------- */
+const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
+const gas=(fn,...a)=>new Promise((ok,ng)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>ng(e&&e.message||String(e)))[fn](...a));
+const Local={
+  key:'q33demo.v10',
+  db(){let d=store.get(this.key,null);if(!d){d=seed();store.set(this.key,d)}return d},
+  put(d){store.set(this.key,d)},
+  async init(){const d=this.db();return {master:d.master.map(({pin,...m})=>m)}},
+  async list(month){return this.db().recs.filter(r=>r.date.slice(0,7)===month)},
+  async save(rec,user){const d=this.db();let r=d.recs.find(x=>x.id===rec.id);
+    if(r){if(r.name!==user) throw '他の人の記録は修正できません';
+      if(r.mgrBy&&!r.retComment) throw '確認済みの記録は修正できません';
+      Object.assign(r,rec,CLEAR,{updatedAt:nowStamp()})}
+    else{r={...rec,id:'R'+Date.now().toString(36),name:user,createdAt:nowStamp(),updatedAt:nowStamp()};d.recs.push(r)}
+    {const u=master.find(x=>x.name===user)||{},by=ro=>(master.find(x=>x.role===ro)||{}).name||'';r.checker=u.role==='課長'?by('部長'):u.role==='部長'?by('課長'):by('課長')}
+    this.put(d);return r},
+  async act(id,type,user,pin,p){const d=this.db();const m=d.master.find(x=>x.name===user);
+    if(!m) throw 'マスタに名前がありません';
+    const r=d.recs.find(x=>x.id===id);if(!r) throw '記録が見つかりません';apply(r,type,m,p);this.put(d);return r}
+};
+function apply(r,type,m,p){
+  const st=status(r),t=nowStamp();
+  if(m.role!=='品管'&&m.dept!==r.dept) throw '他部署の記録です';
+  if(!ROLE_DO[m.role]) throw '確認者のみ操作できます';
+  if(type==='note'){if(!p.text) throw '追記する内容を書いてください';r.notes=(r.notes?r.notes+'\n':'')+'【'+m.name+' '+t+'】'+p.text;return}
+  if(ROLE_DO[m.role]!==st) throw 'いまは「'+st+'」の段階です';
+  if(m.role==='課長'||m.role==='部長'){if(p.m4){r.m4=p.m4;r.kind=p.kind;r.item=p.item;r.qcNeed=!!p.qcNeed}r.mgrBy=m.name;r.mgrAt=t;r.mgrComment=p.comment||''}
+  else if(m.role==='品管'){r.qaBy=m.name;r.qaAt=t;r.qaComment=p.comment||''}
+}
+function seed(){
+  const master=[...['タケ','カツ','金田','甲斐','高橋','サユリ','タルピ','プトラ','ミカ','ディア','ウィスヌ','ヘリー','フェル','トリヴァ','ムルディ'].map(n=>[n,'加工','作業員']),['鈴木','加工','課長'],['浅見','加工','部長'],['品質管理課','加工','品管']].map(([name,dept,role])=>({name,dept,role,pin:'1234'}));
+  const ym=today().slice(0,7), d=n=>ym+'-'+pad(Math.min(n,new Date().getDate()));
+  const base=(o)=>({id:'S'+Math.random().toString(36).slice(2,8),lang:'ja',contentJa:'',actionNoteJa:'',actionSel:'',actionNote:'',itemOther:'',machine:'',qDim:false,qOut:false,qTry:false,qcNeed:false,actTime:'',action:'',ng:'',evalResult:'',evalComment:'',evalBy:'',evalAt:'',chiefBy:'',chiefAt:'',mgrBy:'',mgrAt:'',qaBy:'',qaAt:'',retComment:'',retBy:'',createdAt:'',updatedAt:'',...o});
+  const recs=[
+    base({dept:'加工',name:'タケ',date:d(2),time:'08:40',m4:'人',kind:'はじめて',item:'新人教育',part:'RD2287B-002',process:'1工程',machine:'3',content:'新人教育：本日からライン3で作業開始。指導者付き。',actTime:'10:15',action:'初品寸法全項目OK。指導者が2時間付き添い、以降1時間ごとに抜取確認。',ng:0,mgrBy:'鈴木',mgrAt:d(3)+' 09:00'}),
+    base({dept:'加工',name:'サユリ',date:d(4),time:'13:20',m4:'設備',kind:'変更',item:'故障(修理)',part:'RD2364A-001',process:'マシニング工程',machine:'5-2',content:'異音・振動：主軸から異音。停止して保全へ連絡',qDim:true,qcNeed:true,actTime:'15:40',action:'修理後に初品の寸法を測定、φ12穴が公差上限ぎりぎり。品管へ連絡し全数検査を実施。',ng:3}),
+    base({dept:'加工',name:'タケ',date:d(8),time:'09:05',m4:'材料',kind:'変更',item:'粗材変更（更新品/トライ品/メーカー変更）',part:'RD2287B-002',process:'1工程',machine:'3',content:'粗材変更（更新品/トライ品/メーカー変更）：更新品ロットに切替',actTime:'11:00',action:'切削条件変更なしで面粗度OK。工具摩耗を通常より多めに確認。',ng:0}),
+    base({dept:'加工',name:'サユリ',date:d(10),time:'14:30',m4:'方法',kind:'久しぶり',item:'半年以上間隔が空いた作業',part:'VA4',process:'研磨工程',machine:'14-1',content:'半年以上間隔が空いた作業：8か月ぶり'}),
+    base({dept:'加工',name:'プトラ',date:d(12),time:'10:20',m4:'設備',kind:'異常',item:'異常発生',part:'RD2245B-011',process:'2工程',machine:'8-2',lang:'id',content:'Ada suara aneh dari spindle, mesin dihentikan',contentJa:'主軸から異音がしたので、機械を停止した',actTime:'11:10',actionNote:'Bearing diganti',actionNoteJa:'ベアリングを交換した',action:'Bearing diganti',actionCat:'修理・部品交換',ng:0}),
+  ];
+  return {master,recs};
+}
+const API=GAS?{init:()=>gas('apiInit'),list:m=>gas('apiList',m),save:(r,u)=>gas('apiSave',r,u),act:(i,t,u,p,x)=>gas('apiAct',i,t,u,p,x)}:Local;
+
+/* ---------- 状態 ---------- */
+let authed=false, master=[], me=store.get('q33.me',null), recs=[], month=today().slice(0,7), editing=null;
+const meM=()=>master.find(m=>m.name===me);
+const dept=()=>{const m=meM();return m&&ITEMS[m.dept]?m.dept:'加工'};
+
+function toast(s){const t=$('#toast');t.textContent=s;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)}
+function openDlg(html){$('#dlgBody').innerHTML=html;$('#dlg').hidden=false;$('#dlgBody').scrollTop=0}
+function closeDlg(){$('#dlg').hidden=true}
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg'||e.target.closest('.x'))closeDlg()});
+
+/* ---------- 利用者 ---------- */
+function pickUser(force){
+  openDlg(`<h3>${t('pickT')}${force?'':'<button class="x" aria-label="閉じる">×</button>'}</h3>
+   <p class="hint" style="margin:0 0 12px">${t('pickH')}</p>
+   <div class="chips">${master.filter(m=>m.role!=='品管').map(m=>`<button type="button" class="chip" data-u="${esc(m.name)}" aria-pressed="${m.name===me}">${esc(m.name)}</button>`).join('')}</div>`);
+  $$('[data-u]').forEach(b=>b.onclick=()=>{me=b.dataset.u;store.set('q33.me',me);closeDlg();refreshWho();resetForm();renderAll()});
+}
+function refreshWho(){const m=meM();const wk=true;document.body.classList.toggle('worker',wk);if(wk&&$('#v-input').hidden)show('input');$('#who').textContent=m?m.name:t('pickT');$('#writer').textContent=m?m.name:t('none');$('#writerHint').hidden=authed}
+$('#who').onclick=()=>pickUser(false);
+$('#lang').onchange=e=>{LANG=e.target.value;store.set('q33.lang',LANG);applyLang();buildSelects();refreshWho();$('#submitBtn').textContent=editing?t('submitEdit'):t('submit');renderForm();renderAll()};
+
+/* ---------- 入力フォーム ---------- */
+const F={later:false};
+const H24=[...Array(24)].map((_,i)=>pad(i)), M10=['00','10','20','30','40','50'];
+function fillSel(id,opts,ph,other,lab){$('#'+id).innerHTML=`<option value="">${ph}</option>`+opts.map(o=>`<option value="${esc(o)}">${esc(lab?lab(o):o)}</option>`).join('')+(other?`<option value="${OTHER}">${esc(t('other'))}</option>`:'')}
+function buildSelects(){
+  const keep=['timeH','timeM','actH','actM','part','process','machine','ng'].map(id=>[id,$('#'+id).value]);
+  fillSel('timeH',H24,t('hour'));fillSel('timeM',M10,t('min'));fillSel('actH',H24,t('hour'));fillSel('actM',M10,t('min'));
+  fillSel('part',LISTS.part,t('sel'),true);fillSel('process',LISTS.process,t('sel'));const lg={};LISTS.machine.forEach(c=>(lg[lineOf(c)]??=[]).push(c));
+  $('#machine').innerHTML=`<option value="">${t('sel')}</option>`+Object.entries(lg).map(([l,cs])=>cs.length>1?`<optgroup label="ライン${esc(l)}"><option value="${esc(l)}">${esc(l)}（${esc(t('lineAll'))}）</option>${cs.map(c=>`<option>${esc(c)}</option>`).join('')}</optgroup>`:`<option>${esc(cs[0])}</option>`).join('')+`<option value="${OTHER}">${esc(t('other'))}</option>`;
+  $('#ng').innerHTML=`<option value="">${t('ng0')}</option>`+[...Array(50)].map((_,i)=>`<option>${i+1}</option>`).join('')+`<option value="51+">${t('ng51')}</option>`;
+  keep.forEach(([id,v])=>{if(v)$('#'+id).value=v});
+}
+const lineOf=c=>String(c).startsWith('試作')?'試作':String(c).split('-')[0];
+const mName=c=>{const i=LISTS.machine.indexOf(c);if(i<0&&c&&LISTS.machine.filter(x=>lineOf(x)===c).length>1)return 'ライン'+c+'全体';return i>=0?(LISTS.machineName||[])[i]||'':''};
+const getSel=id=>{const v=$('#'+id).value;return v===OTHER?$('#'+id+'X').value.trim():v};
+function setSel(id,val){const el=$('#'+id),has=[...el.options].some(o=>o.value===val);
+  if(!val||has){el.value=val||'';if($('#'+id+'X'))$('#'+id+'X').value=''}else{el.value=OTHER;$('#'+id+'X').value=val}}
+function setHM(h,m,t){const [a,b]=(t||'').split(':');$('#'+h).value=a||'';$('#'+m).value=b?pad(Math.floor(+b/10)*10):''}
+const IMGS=[{n:'配置図',src:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABIsAAAVnBAMAAAAgUPAQAAAAMFBMVEX///////Lq/97+9u785db75df75dbm7+TL4brW1tW5zs6rrqprd4hQUE0xMTAKCgpM+tFxAAA+KUlEQVR42u29fXxcV33n/7kzstWRRtId2dBCSDySErrQOB7FKWlKTCaJs/RXICgsScuLh8gFkg1LQCz9bWih7C6lhSyFyoRsf0k32CHhRZe0tZwAv80vDpbyuIHYHueJBSxLTkgCiS2NniNZM+f3x8xI86TRnSdpHt7vP+x7zz33zp1z3jrne+7ce64EAAAAAAAAAAAAUBas+P+325RFBTKepcYqrqauWdboSaoMCuTufjXEF80fBCr1LA+V8FifHVxe3tFfssO6y1R4z81mpp32VFZNRb4gLWsUOVSpGt0RLN1XfnNyHQ2X7Lgv7SjPV/dEf5zRp72j0moqnKSRVbltZqcdLtmhkldcHSOlCjAvKNd3j/6pP93YE5VYRw1V0Pf+dcl6n8WUtcmuEh22+WTZvntXeg+2oSKryFUFGvnLdFw30XE9aQRoBGgEgEaARoBGgEYAaARoBGgEaASARoBGgEYAaARoBGgEaASARoBGgEaARgBoBGgEaARoBIBGgEaARoBGAGgEaARoBGgEkD8NFEFFY8bRCIokquPRtKQX0QhS8DyzWg7L/ZOMpIbEdN739aERSK6O8GpZRnwrJll+WiOQpPn2Inb+z92M1KDowvcLjYA/CAA0AjQCNIJapaABv/t/5bnDi72UNBpl7LQzzx2m0QiNMln8oj+f7C/cREGjURa+klfuZjSqkxDblPNDLMq5TjSipqEEGm2mKKB4jdooCig+xDYURZ3Q+APneU9+oLwjNajehiOPi36vCo0g+7B5cZ/DnGbzeWgEKxC9xmnOL5yVb4gNUIKRGgAaARoBGgGgEaARoFFpaTJmkNpEoyK5dbd3B7WJRkWyq2/m+f7yHPqIWcCT+omNwnZZDuu1rBcHEKV+QuxwWY46HdCgH1FyszY/zUbW4kO2dVOdta1RozuQkXao1J1P+Vz1hxGlAjQyjYuZad/pLe2H3PdsuU7fcwlX19ZSo6Ypd/YN1nDG3/OmEgfETWWr6yOBE3iylho9uuKWZ7+UlhD9lK+0X+TWyXIVUbeODAYxZc00ajt35QHh9vSgO1xijXp3l6+QdowhytoN+PtvXb/v0Xq6r4xH52HQNdRoV9/6fY/9G4wZLd8YAVHWTqP15FLLKtNE0a2Duu8xRKmAAX9Vs3iJWdxAMaBRccwSGF30pcy0196DRrDEvo6Amma0v0eSNDLUmyXPZeeHM9KaajI2gsLw9kj64VDLuyRJe7KHl5admdROpwZLTA36pHe4NS1J3mtDWTP5X31XeiPVcCOtESTwLPRITVFpdK8kPbRCNnevwwF/KXTaY1zcEF1dzDVKcpn4PX/TwUKPk9AnXIJz2mVZVpCqKR2t0bX7LLuovRMavUqlVR5DVXOmxEYVzNZwtWnENbYKHIxPr+GHLRT1myStUeVy1xqNV4wl2c8V9Zsk140ql22da3OfU9QlbekjNqpNmt+0VqP+pwa83uztVOy/1Xs7WqOKpWENbk/xzEqLDTumpixJ8k4p0JM88t/0pCSpvf3qVLuOhdCoWhhcg/H+nCVJ0/EB1nT6QMsXT5hIveO57RitUdVgf/rTirjX9RTG/jnbJYdNl9GpVQ8d0lj7+p6C+faWLKm/uowQG/JhJFtihBAb8msRsz0GdoIBf3XRXi0nikaARoBGgEYAaARoBGgEaASARoBGgEaARgBoBGgEaARoBOCUgu5+XMx7j2j6i2aiF1P2NapR80O2s53C7kOZOcdXnnZ/Qhd/P6MZPErh16ZGru6ws5184Y7MxM7xlfOPW5mOjVL4NdqpPe8v4khHeCseGgFkYSTbc2oGjSAv3h/IkhhCI8gH10ezpW630QjyoD02FYRlpw6f2tAI8uDkN/yS1HXJHSmdWySERnWP+wHHfZr5iiTpC+fe0ctIDVLGWVan06xWOPa/f/PdGZvQqL6JHnGeNz5b+qh7e8amBTSqa167x3ne+2P/fe3MLIdBo/ru1G7Oe5f561eNoihXKB40AjQCNAI0AkAjQCNAI0AjADQCNAI0AjQCQCNAI0AjQCMANII1JOUm2rPGijiSr2znOFqyI4VT1iJUfzk0ih4u5kimbOf4yQ+V6kh2ylrLk+vcpEeL+uMq09+t+3/6V8tyQU6NZi6oSNNHtpXsXZmpzxBPdJbquAW2lw2324X/1b5+okwNS9e28Cr9TiCUs1OrTP7sz8pz3Jn1fpOrafh4MbvfWabTit77eO4Mf7pKbARryvw/2sVI2F+2E7sZjaqIyHUM+AHQCNAI0AjQCACNAI0AjQCNANAI0AjQCNAIAI0AjQCNAI0A0AjQCNAI0AgAjaAcHBmQWkzs0V6vMQNoBPnTFpD0vOUblaR7rZZ3oxHkTXN4UPI2a/FNknSZpl1oBHljHZVkvaSZxGtlJ9AI8mY6IMkVXtbHoBEURr+WXnLd1IpGUDQNETSCohl6HI2gMPokGa8xg/JuDeZqqigqWBljS63TlqT7nhEaQWFE36hmI0lNl+Tst+jUINeov0HfelaSbp0UrRHkj3dKmm/0mUiDJAXajIaCaAT5NkSWJE3Erxp1585MpwYlAI0AjQCNAI0A0AjQCNAI0AgAjQCNAI0AjQDQCNAI0AjQCACNAI0AjQCNANAI0AjQCNAIAI0AjaD64Rl+SMM644HcGWw0glUJn9WeO0MbGsFqLI61uraMpAQ+qasaC6ERrELk/drx7f8ruJwQ/c2eCwixIW+OEGJD8XRri295zbzCgB8KG63lmR+NoASgEaARoBGgEQAaARoBGgEaAaARoBGgEaARABoBGgEaARoBoBEUDPdiQ7FYnztrY2qKsW6TFL0BjcAxG/9dRhfl2y7J9PWjETjFfX7YOpkW+XRKanu01K3RHVdlT//NW6iF6id6yH1mWsphSV12qUPsToWzpBp1Ugc1gHk8PcQev/HQoRvHSx5im+EHsx7rRuqgFmLsjRlJvdJH7dIP+CMUNhSvEQAjNZCk/xHIFq/8PhpBPnRtpzWC4vnMw5lB7x40gvzoJ8SG4gmgETDgBzQCQCNAI6hQGPDXNeN39mnEv79H0pHACf9Sujm+nMdCI8jJQVtqnfCGJTX5rOjyhpHLlpejc+XU6AI7ee1kiEqpOjw7BqX9gzPPS5r16+jShvb/mVy5k3b5NHJ3Jh/c2oJG1cdcw0GprU+TaenGdX7yqrVYxtaobTicFKmfR6VUKbak/j5JzVuXNHoyNUukjBrplf1JXn+D+qhSjGK3RB8MDi1pc2gNR2pPJt2d+zjVUa1Yku01xnWpxvv71mHA71p+PYnpoDqqlbCkj31MkgYDhbtAOdY5E/1qXRYKjaAgeoLeMyV5BxUsfLTN5cdiabrXXi3LM72VeeqeWQUDwW1TuyVNbzMTfZWt0V/4HWX7WX81auS+vNBCdv/31Y8evUHShcH05MUHQyU49TkrHmNLkq+YI62JRtc50+iVqtRIx769ytd73QpPEzdet/rBIzdInlsz04PvqagyWBON7CedRG+ui6uzVzNfWSXDF1fQyIocXHU03i3p/I6M4rPOUP1pFP2uk3bGO1xvYVX0ilWjl2ckWW0jGX9yb6hDjTRIJF4Mix9Ki9EXmips7pa1GfAHUaGoKD59pLex0s6Q60b1ywqDPVOxnRpUIj/NvK/R+As7FBrVLxdki/olK+uz/RYaVTvlmU5qZ2CFSGxn9r7uvpJr5M5TVig4dn1Scm24OrE69mAJ5cx+V1HkwAoh096Sa9RpybJTPsPaSbheFnxK+uk9tdDLw/wVBexUkEbjVsZ12XZLRd1pUAXclJm0+PVyf2jykz6Se2uFlk1BGv23n0gP3xV4IalPO/l3kuZr2aLG6zObgkhJfiHNqdHtyWu//tda0uiJJyRPWgN1c813L/7DGQHhtmC5NdLx5IbfqJY0qk/MyfSRRWhb+T+1M+kGjuiv0aj6NQqt9xlU7nCY0VURuCkCNAI0AjQCNAJAo1JyB7d1MuAvYoR2aez/ndbXGK6hUaFYXfHLya7tkvUqBYJGBWkUSXr/4eZmCgSNCmL884HEYvgGNEKjAhnZklgapTDQqFA6ln4w5bZPBvyARlCFnVr65CgPm8NJt4T/xrpJ0v0hChSNctH45bSEK3wX/M7SSuRx305JF7+HAkWjXLgvD6el+C5KWvmAvV2ymkpySo232Blp5pUbqasa0MiKpj/VlDo7lwlL1o7SnNLOzFuOreaq0GjEv9AoSdpzqT/ffb1TurNXUvO0hoI1GxtF0h9fSp2J72f9UvNYSU7JssczE9uroTBbfdbI3l5J3t4Tee/89O4vjPdKutvyhms3xM64PvKVsp1T9J7MPrWvGgrzzkENdkjSC0fy1t5zZl9s2HyVpqeSN4wz4M/GPmNirzIZMbX2XJudCOqa8++Vkv9Mw/3LyymPOxo0Wirr/VaDJHlPWLN7s+aosjZ9uW57LorPLV3ANFazU3u9S1M+LLe91nZfEhX7MoT1+zFkOqjB1Di0/bbYKdkpM6NEQlUj1OmNI2cU3PsOfOTa+Lt8PGclNVLXre8ffcVrlPlX7Yrp43KlzBAwVjUWaXZv71DBO+/qjfbE6yR5IprO5DGHdRKNMvGnjmdc8Yl7U4JKl13p8iy/W7Plwy1TBb8F6MhRsxDrDB96LOngN0vnXHtHIL56CI0SvNfEr4s0ndedumVsICApEkrq1CIbzqqe1uihH0wP9FwSiDgt1OSIuXlrg2fWO6WhYPN5yffl3ixdfG3kUIV/87XX6FJ5J2J/foGjaZte+WosWEoa8Ecv/lT1aOTv1kde8Bc41oloLvRlS9LdL1TfGHU9OrXpp/b2SurWyGDqwLjh8oweLBKozNHZeLaBuoq8/ciWJE9PFd7CtD6xvz1uFiSdd5GqlNGlpeQJ9EMhDRU6roxsUPOZfZI2LmRuozXKTuwHOVOttw76/jo2GLDDSm5A/3jWnN4YD3oW8yzZWZ/Rfkka3Gh0NLUNbtheGX/9FaaRHQ+tLVOlGllJcwHby63HnFVE1zYR36k7swfNnCPRCte7RgsbvW+SpLY7ex6q0jcdm4l4vfrGJeuVsvego5lncKzeNXrWxP5YF98b7wGqj8Xvx/53f+a7v1ps+nC5P+7Fa1Tp4dLaa5RotGeq/5mKiIb71VJ2jXSo4kuCW/qLgMf30QjQCNAIirgugEZAawSARmUa8EMMZhRxHskEMl72QKGgUd4anZOe0kmhoFG+jPoyksYHKRY0yov52zLTFunW0ChPbqYIGKkBGgEaARoBoBFUsEZLc8vo4CBFCAVqlJhbRi1BShCK7dQ8kzRGULRG1sQoJQjFajRrU4BQuEbvNfRmkERBv6ktzS1TYiIj/vSkKFVUw53a9FN7y3AyWZ77ClNFNdsaSZI9bpf82en2awIZDdQG6qiWNZKv9CfT9VEpfZZ+3zEqqXY1srtLfipW5GCsnw0kTz2lk1RSjWqUmFumxJyKvZbEmzo/7ead4lWcNalRYm6ZphnpdOmDl9R5sS1bkk5TVTWnUaJDmy1LI3H6HjszcZ6qqs0Qu2zMX0e1oFHdsemB3IPW8c0r9t4PrDrssNGoPjCunatlWeFFIsa96p7V8nw3GhXL3FdXzXJ/9uTZz9GpQaK9KPz5tdp58o17sQGNoJ46NWu7g0w/pzbQKGeT98lPOsllUx10ajk47ihX9DDVQWuUg+2UM60RABoBGgEaARoBoBGgEaARoBEAGsE6Uf23rbn/yc6+4f8Oredpvf2/OM/7Yi8arTeNF/izb+jtW8/T+thO53lP0BqtP9Enw9mSN5f7cz8fzEz7PzcuLf40ZDttT7ejUQVwKmvv9c5yf+z2zPdg+RaXl2cdP2634y5C7PrFl9naTLQvL4cJscEJP01vBRcubl5eseupKGiNSsjGuv3maARoBGgEaASARmVhIXmFAX9W3x5AydVHataFwcR4fxMaZeJkLp7Uv8Y6KsPg0h9S65cTi5sX0CiT+b/0r57pZ/Wp0fnnL3dgS5exrUU0yiTylQr+Eu5L01NOhtbw463h0Sw9/DY0qrLI1tU5npriW9s52Z/7UkZStHkvGlUZ3dE0jdZ4cpLNXRmfZ+aERtXGsW+k1GP4Bg9XH9Ao/+gk9UVso9QrGhXkUcrU1LxhZK3hKjagEaARoBEAGgEaARoBGgGg0TpyxMRel7vPLKIRFIj396xnBiV5/th6OFR7X4+nZtcG92O65ClJc4268mTtfT1ao7Wh367pr0drtDZ8akxD8c7M9TIaQWFMNYy1dscWQ4P1qVHjY5ktcvTW/vjSF65y3l4/3VOO7xDyvj2/HR70O8llftBXwpNsm4jNqban93RvfWrkOn88PclqWaqJzu6w0w+z/GX5Dm/LnMkj9wRm7T4nh/V1OT4Ds/pILeydHuiRtGvXvrBdlxopcnt6LWnX8spPr3T65/W755fhGxjrHNcr6bXaGVb70Mr7fPfuVS/eNFz0EcenENV4ZhOeunrXQzP2KweDUbf0wUlio7hX7uS13zh9EfgXy6FRdGRLFrfC9qnRHOf/xOrHfeJK5+eQ+fpKf9qn+48qYl0a9x6NKo/F4ZOva0rrPDV8QmbtItm33B7vpsYte7nbX7FrN2hUeUSu0xf/OD3x5WvW8AyMqyMRdC0bYqVeZAxdpbuek+R9xr9hGo0qEv/6fvyhSGJpU8uPE4tv/q2UPLt6TKRB0nSbibrrXaOl8U9Im26K9ym1N+zIuz08tDRmPH19YnFPR9q4L+3/OtaooSvRaHe1/+EfJi4HeAUxmN/IES7/SCIcGEkEk8ZqxZ84KdevbDRagcBPvpFRONHG/4o/dU+eIfZxf3pb7dtIIUK+IzUrI0QkxM4eG6FRjugowyJTv9bYOWMjNAJHbM6YDrP9VTSC/Bjf1p6R9hs0gvw4lOVXs/+DRpAff/M3lMFSzEwRABoBGgEaARBi1xzugIPB5Qrp2wvfFY1qi592j6+WxRrqyZre/NPwqrv+4kI0qges4VVd2GSvsKs5vmpbZ9d+azT6e2a87jUyj/SuliX9jswlFi9Ybdd3fK3mNLLSnlOK+NO1ktyB6BFaKELsHPyPq9K9Ovm3qQn2tldl/rqf6kWjlXGNpUUBri1p1y2ssbA2+Uv0cZs+lpl2fwh1ql0j+5eDqQlnR9Oz/DKkPyrVx/0/GXd8yrqoB3WqPsSed/K0d8k0OnvbRPq9eb4TmFOERtZwJCPtt2p+CHQoozVydWFO4RqF3vO5QGIxsEKeg0FFGiRp3J6wa0OjUxmB0AY0KqY1ar8sYUbnUiGnzWxg39krSWo5GjT9fRQwGmUQnVi6fmUnHny0VvhxdyqowQDli0aZLP7LUp+26yeJlv7CM1bKHq7y59Xf8KQkqaNtc1Ki41ezh9FoJZYmPdi764n++OIXz6jRorE6YiaEk5/Ns7xONbLRaFU+ujwZjD9t07XX7u+JbzlaFUXQMqnYGe/rSO2FfSPx6C8p3N7k2I4zHnCaM6+Jatz/kHkG5iuh6tRoZbrljTfnTed1V4NFnom4Jt6eNO2jj34nIzr8gtNJb83ZZzs+hXyuQm18f5aY9eW+WtNImn4hNkLbUB3vWNnwfGJQMJgey7k6MyrMcWP0H047P4Wf5XO+bZk/OXesTQfa+HhbpsHnlEsjhW2jhUaNfq8qNLoz3iF4Fnoy5q7NGCNEHB927voyna85md4JhjrWpqRc/szbcTrK1hpJsiS1eHurQiN/XJ65xrbqCGcz4qC971ujT85yd9uW8mm0pVuSHnq0SkYZW8zihqoeJvWu2aAw44Zs96XxhqrUAeu8WryS5N0arI5KsDtibzqDYvq7wnZbMUaYe85MbJQkt9uY6pjvZ1BBPyKsi0YrX+rojv86MmFZVlXM9xOWjD1iTuNCuQf81uVWxmCsdorAlsId1fwF3ImvUeEaTWS5L2K0Viwa9Wt3lX6ZfxvvjH3vGZPx3Vv+D9zbW4RGC1memIzWTFT6kZPqubNK29H4dZxxqdzztpv278vSLcvBcShvjSJX1HK3PvWSOdonyTMrLVbXPcVtT8abUROWdXV5P6u9U5a1fFV/rIBOrbaJx0VzVfh+qp88tdw9XF3e4MjyKemtcS4/GkEBnPpxijbvQKPa4fynl5qg4fJ+khX5y+QG6JUfoxEUEGK7uwJJa6+lbWaaLHAoUq6NaAQlAI1qkRYT/9HTE0UjKJQJ6zujkqTH8t/3iAlLkvaYCBrVNd5F3XiGJLVuDefdkL3VMv2S9EHr3lE0qutIZVYRS5Ksu/Pe997H44+pbtSH3yhJATSqX2LX5Cd6897RHtW1/viyJUlBNKrXsbknrkCBu9tOxvhoVOtEG1T468htybPUN0oaRKM6ZeZeEy50at5QUIkbl4ZCUpYHUWpUI2PmJanVGASKc5XV0OY1ZrCAXXe1mTPnJElN24KO96p+jQ4OWY2SdNiy5xEoQZOZtqxgIXtaVnd4n4lKt04636nqf5r17Ih/hbO16EafBO4Xi7heMHqVJPXuzmOXqi+vCM5k4fmBwvcdDElS6+m+RMhdB62R9fLyYql/QIpm3IQefevvVUGZNE/raJ8ktYVlhvLt2rzndkvS0R/FVv2hutBo0Wh37O/mvsdKfOh/c11G2tkV9eUPL78rJbnRmElcNJrI/+rRnt7YJacmv984v/hUAo2sm5zm9JdDI7/VerJPUstkpMR/E1aWKYqscI33hrt2xf6fTSgUWiONft/xX6ivHNOv/UqLLkmaslpPl3RKBzMStiWNd5okdUwlaeT6RNLZ+Mv9nFrylahfl1yj4UP5VHnJMZKx2sLa3afJ6dIe+tSoJKn9VLI6hypIo+PxnsxX/teAWZHjSX1JtPSt0Tq/jt7YkonHAOHSTsT90jUxcSIZ6gQqQ6Ox2NNiln1soqgf0ZwUs/ufUsbHtRZimya5Epev7ZJalCgra/PO9C3tlfHdE3p3vNwrHbbL+llpceLJGtNoukHfelGSZ2Kj11uWTxhvy3yuubICbXsNPmN4RNb5x2tWI/lMpEHS3LNGu8tTgFkuR72oemPsj7Y23XegjCO1dSZxbaRssydfJ5BlIiFPjjEjJQQluPRAEQAaARoBGgHU0Eit7ghkvOxhzT46Y+7HCBpVa/9xTnpKp71Wo/5bMlLQqDqJjmZeUx8Pr9GHd9Kp1QjzXZltzxrdvRIdyfzoETSqTsz4uhn8z/6MtF/Us0bvvthBpq5HcDaVrzBSS4kltji50yM6hjgM+HNwGfVe6uEjRQBoBGgEaASARoBGgEaARgBoBGgEaARoBIBGgEbgjHWdwAuNagXLXscP5ybamuG3V52Dc0XRVp++sxGN6qQ1eueFq2XxDa2wYcOqGlmvoFFdMOxgnvnR7MlRBxNavopGdcH7C9919gJCbGDAD2gEgEZQOqoyxG68MLhqnkHqFo1ys/oVEummsrygBGpHo0NnOso2Su2iUQ6+/GXqjRAb0AgAjQCNAI0AjQDQCNAI0AjQCMAh3ERb8/yj89enmt9HI8jO9kDYaVZfIIRGkL2JefQHTiOca+jU6hhvllurTr1taTFys8PjWAVrRIhdC+Mkf2ZSRyHtFiF2XTN2PD3lqSsLOIyFRnXNqYzHXjcw4C+Gpkf8+WT/Th8OolGWdrkjn9dXtdsYgEZZ2/eztzvOe/jHCIBGK3CIWkWj1fiLzNgnegP1mMbCd69Eo1y8PzOciaJNnOX+/O2+78dftD7um0KjDDozr5G14U/GkMFyLSnlm0GjDMa/n5H0cfxJGNN6Ii5S9LgvkThyBhplwBA9F8OhLFWMRpmEcWVlzK9vz0z0vBuNHODWTTX1fYqqzq6M1jr6G0ZqK7vzvqSI4Orl5XWdZLwimbDRaEXO940vLY/4kjTCm3VpBav1xKPHsya7tlGnaOScU38UyCbXK0PUKRrlMSjZnk0jM0uVrgfcRAtoBHRq9clFvSttuR6NwCn/qWelaA+N6pB/viyf3K/+7tLiA9mvbZlz6NTqkPa2UeeZLf/y8o/6s+c5gkZ1iHk46Dxzc9KDBn5GalD9NBmzN/aHYEZLdUxao5Xw3JmZ9lh/DXyxR/d/aLxXUuv+D8yiUblxZ3lQaWMNaOQ5r1tuSZrsUWigB43K3N13jNqpKWGfXY1fJJz2vYx0tL+PEHuN+MVARmN0fq18t/jfgz2ERpBJdMS/WmtkljXyntm3lho1FyJt5EJqde174izzPP5O6urs1N4bAickabxkjZEzjdzbCzjyYu1VUuC3b6rsE7TefHWW2ktbP2vy2sGwJPlk9vauZac29Nm8D/zMdIUMTGZjdyO3hU1B18jcl3Us3a7bHr1ueYPvqQqMprvPXlpeOmvfr1MzTVk6ctRooVGyS/UiVYexUf7TK7grpGQfGwpKko5Ze8IFDbR8Y0u/gSXPeTPuq8DW6NSBpd5t29JsKRc8n5GvrS8WFBl7bTWq2ti9aWv8RF6nGz9U0BHMsex/ESMVqNHyX/t3//WalZuApsTLeq0wIzVnMedy32oKfGrk59/JOib6O3clf++cMc8PH5WkfSf6QoNo5Eyj0bShbv5MZh1gjFdtkYzbpzdK0oenPj3Ri0bOxi6LJvHsmosJbGLBXvz/6RI+01frv/D3b7Ps+djivY+jUI1HwuXjWS3GghhPkCdqyxc71Pj365OM9hgjbVygttGoQIwtaZdlSaPfq+GvuTdtfWEvnVopib4hHlq3eHtr91tuvjs95d02GjlrZ7IOuV9KW4806K7nJOmhR2u4yW3P6FSsk2jkiONZx+9pvx9p7jtmcYMkT0BGu/tqU6PIg5lpaOSsHf+n7LFeemO+a1dMp1oeps0fyEy7H42cYHVmT67HcZLj9+6hURpH/MvLHYeTNGpl9I1Gjlm8Z3n54x8LLS03H6VO14GauG4Uoh7RKD9s6gyNSkAgPcFNLRIb5cvE296WnlQRr57xzLgkHTnRI0lqObURjSqZ45nSmEo4r8ckqS325I48k6dpjSqaAx3p0ZEZq4DTat0alprDg3GnTrWiUUXzlco8LevuKyUrcbUh4h+rL42Y36hEIVuvpOlE+H/BatmbFyVpvF+SdNAsohEUwDOStC/WPTd1W08P0qlB3ux5kyTvlSFJ0qytS56nNYK8sVslWQ8vjxI8aAQp7DOrP8h0lSRNBZcT5ujUIFORPPnmaJW3KWi0OiN2ou9ZvpvJlPSaZ7Ccr++yzn3SaVb/umjUPC3pzt5a1yjrXd+lnFDEe2Y5y3C8e5Pjb7ouGs1Y0njNW7T99dlSD9lTyattYZmhd09J842SjgScTjxxJBBp0H3PlPP8/23Aed7QOnVqTS21bpHrwj9Y+mNNev3v1UqZJmvCkpZv4e12fPRuSU2XlHWgEzlU/kIqViN3pNY1GlseeLnalrs3016yT7h1suoLqViNvvmzGrco8sDy8ttcSWP0B0t2n1Pv7upvsovcPzAqyJt9s24z0GICnx6V5NWnTbW36cW2Rtu666j2Q6WaXj12bSkeSU3XwENRRWrkreGppzZlzLLG7bpl0sg1XbtFY2VcGtp0AmHKotH+UM2WTNSV+VxuGGHKopF/f+0O0bI8GP8YwpRDo6az+mq2ZOauwY41GvAzuSuUoDWa3lB5gbH7zx3nHaT+KyM2qjzaX3We9yaLoRcaZR1fHbfzyc7QC42yBsbbqdOqC7EB0AjQCNAI0AgAjQCNAI0AjQDQCNAI0AjQCACNAI2gamCarIJ5w23O87rRCLJivfnNeeReQCPIxoG8pm94DY0gG3/7t5QBITagEaARoBEAGgEaQf1pNE/Z1hHOrhv93gN5H9iibNEoFbN5Z/5HXqRw0SiF2c/Rq0HRGkVupqBKx+gK6eGaj42ghHzwXdnT/WgEzlnp7eoGjcAxf9pXtwN+KB3ztRhochUb0AjQCNAIAI0AjQCNAI0A0AjQCNAI0AjAmUaGooDCSfzCb7kDFAYUQMRO1ugJCgQK45FljQ7bFAcURj9FAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC1ilXm4zd+kzKuBKI3VLVGe3qpwkogUt6XCpf9lcU/ncj+uWecoG7XDnN5dZ//nr3Z09sGqNu15FR5D1/2lz3Y2ZMD1GwtwTtDAI0AjQCNANAI0AjQCNAIAI0AjQCNAI0A0AhqWqM2k4MwdVNFNKznh+e69RKNaI0AjQDQCNAI0AjQCACNAI0AjQDQCNAI0GgJI2l86bdYE6JW0Ch/DkpqOWq19UuSvNQJGhVAy45RaSqowYAk6ZZBKgWN8sf6Qez/eKd2SQ+Vgkb5M5niTfObqBM0KgL/qCS5n6NOqpCGSjmRpvO6JWmI0IjWaCXcn5H7s3J/Vo23/cMKWTYsSpJnax91gkYr8Ad/Ic+/12/9+77/dN11K3gy+j3tMcY9TZVAJnsGJMlzWq0RNS80Df9/B/7f2IBsQGqL5xmR1HJaktRqjDGDSQM3KA1lnkJ0bWKjqPpaFfjlKddZXU13ZM3x0KOxYZultqEgtU6InZUT/nPDfYu/6X9Wsx/Itt27tYG6IDZahcUTXfaI3THqz9JVtRq/CbndxixQG7RGOYmcOKft6NmRp8/Nsm3SkpKffJwIVF4ptSXpP2HrsN/RXuYXF6FRSfnP/7IlMParvgftKi2mpOd7w5J13NlOttCopIy7jHEZjb5VjZ/8etUXWvQCR9k+/6H4gjutgY2E0KggTPtx87zRp97b1/yOr6vOaLwlrVmKfACNCvv7tUajk02aefrvx+6qv/hzZ5pGtXdP1RpptHDs/oUnN0h/1W/6KrIc/iVbYB89p0RtcVostQ2NChyqXSF9XNIjF1RoObT7sg3QMi5cFFZc0R9tTF7d+zAa1SrtWdKSf0FovEuSvv9YfyEHT7FIH7XRqKSBd45tE2t8LoFVRk8brpakq1/fz19chWk0YVVTSUVCUveRUZShUyvGoqnpoBYvoCCywuOODpn7+jv2Ugq0RsXy5Y7eEKVQyxo1/sz52Oc3byn0Uz7a+TV8qWWNXP4Rp1mtzsI/5o/+91aEqeVObbHLaU5PuPBPmX/7QYSp5RDbKkPOLMxemC3Ve1pqjt9BriPmNBpBTloGsqVOSbrbarlYkpp91jODaAQ5CytbJH9wUdJVmp6SpBm/gn5iozqhMe1uFfMnhR+r1U4Nt8yya67Y/Y8LaFSbxH4gS+Lxwo+1vTkWu7cmEpatct1mS9Kkb3s8ofZue6xrjbSYGsBsLoGZi/GFO0eX0rpiIYPlQqNaIypJmrt+KWFjrxZ2ONv39IoWNM1od3wxeOdS6lja7WrWNqFRjXzhe2xp0nP7UgRzMqSNtsMBf9+KW6zmqdhGb8typlf+NDXc/vUgGtXKF36/JOnypYR5hx2NZ++ffGHX0z0rbZ4ZGmwLRBr08CPLae6uQEqeZwmxayYquiN1YLX5Qw53/FHwt7fZW1beHvZ1S2o+z12PsWb9xUafT+toHGrkCY5crNuv6V+xX4t1jHe/IDSqA0xaR+N0kkDXYucR3/Wv92ffemi75xKXJE+PVZcacRXbIdaMQqPqzQzGj0w3mP7LzOxDkuSWMYu0RrBiK+ZR3/5sG7pjlsVWpuuzMaI1chxTuSWpP0xJoFERzD09MBGUf5CSoFMrhm5JOtZPQdAaFc3HKQJao+Jp/pu+PHJHhiMp679GI5CkhkA+uV/3T6nrR31oBHnTnvYYSqdBo3rvzp6SJNeJfPYZH5ckTQQSzz+NoVHNc9AKak9v7PpQ04yGgmlNiSQpL41O/YegJD269wAhdr3QEhySPmjtG/VLunX35ydTNy+Of6lfatufzyGjTzwhSc2m5guPAX8cz+SgpI368BslaVffzPP9Kdvn9/dQSLRGq2FNjHbkzPDJMIW0fhqtUPihSiuIWXtPrHmejSds6UvNMPNtSQsDkmQ94GyghkYl4z3D2TvToxVaIInXS7Zk3O9xvaS5WE/n7PqP/Up8YdPVaFRsZ+HLq5VaZ9rCi92S5JnVnSvnOuR3Nt6PX7U2I3bqhuNolC/39lZTcUxYe+YbJc1ZTTMrn3iev6zNbmekVm98oqHZmJA0OzBIYVROa2RXWYHMWTOxOxjDHdhBa1QonsS1wpQZHswyFNF6tEZVRfOLduxZ/MPnK/kZjwmLskEjJzQZ6fSGcWNckhQ0OkqZoFHezFqSlIiHJml+6l6jPZf61RaONSsyOuFP3mjVzR2JaFQU3t4T0jFrT9iW1Lr/A7OpY4q/Caesb8YBNMrGC0fapdfpxg9J0mSPQgM9yV/4+rTs80iARtmGW8GnJMlkD28W90lyXzm4lBBBAjTKwsb4LIxLF4CGUjS6RpL3pdTZ1sKIgEbZcUXjodKZfSnJkiTPbSl5/YiARtm5Nza77HhqY5T42jupejRygCcYi418Mnt70zeevj0tof+9qIBG2SKkBXlmNWFLdub16PnrqXk0csLo9zQXa4+Sps2HcgWiNfq9WrxLPZnFOAyNCuShR2P/7+tXaJBqrnb2DKxFOJ3yDjNjzKLHGGP6JXmNSWmMmla4aH0wkCXxVO3UQ5m/Sg3GRtbSP6rfyRjp1ACNAI0A0AjQCNAI0AgAjQCNAI0A0AjQCNAI0AgAjVYiRBEUATOKxMk2Ya5NsaBRXoxvy5I4RrmgUV68jyIgNgJaoyrnQM4Zax/upTUCB+R8M4irTqJ0WiOH3JS2fnNiwdzSv/Je7/iPaATLeK5LS3hDn5PdgsRGkNw7bQmldmU2ZYJG+WNSn6udRCM0KoBTkUPJq28LUySM1PLHTRGgEdCpVRJLb9j77fgkpFHmH0WjvLu2xCtP208lSs7He9fQKE+szvH4wK09cfXabqdY0CjfAds3AmkpXc2UChrlSeT7P0lNiH7w7ZQKGuUbHHWltUaRAIXCgB/QCNAI0KjC4K3mhNglwGrsc5jzW1Q5Gq34LV5zmvOrC+U6h+aJBnlmdTQ2cmt9tRGNqoyFA87zvlauk3hG0sY7PzEtSWqaWBAaVRmRK9b/HPa8SdJEr47u7ZX06PCZhNiQP3Zr8lpLgNgICuAqT+x/f7ckne1lwA+F4/XW5demNSopRvvr8nvTGpUUq+m9/WgExTK3N3jQRNAIiqPPvtRyoxEUR3+YTg2K46DUM4hGUDD7Zt1m4EpjJvokaWRqY5QBP+TNVbGRWnyt3h46ojUCWqO1xxyPNTvxO+WsKEVCa1SARin/cd8lrVFhf3edWbVCI8iD9u+lp1gvUipo5JTYDxwmnGiUIomlzmcpHDRySuwHjsg98dW3TfbElw49SOGgkVN821NW7UmKBI3yH6BNpIXWYcoEjfIPjQ6nJYQoEzTKm/krKIMccPkR0AjQCNAIAI0AjQCNAI0A0AjQCNCohhkscFstwW9qxWJ9LVfxTqAROCG8PZdjQ2gETviLYK6tt6EROOGJJygDQmxAI0AjQCMANAI0AjQCNAJAI0AjQCNAIwA0AjQCNAI0AkAjQCOoMirgJtrGPgeZFr9OXaFRLjZ+FY3QqGisY6OrZwpmTT3sd3D8h3qo5jrQSC86mJ7zdNbUjjEH0Z9NLdeFRg5Y4SXA0a7Vd229l1pmpAZoBGgEgEaARoBGgEYAaARoBGgEaASARoBGgEYAaARoBGgEaASARoBGgEaARgBoBGgEaARoBIBGgEaARoBGAGgEaARoBGgEgEaARoBGgEYAaARoBGgEgEaARoBGgEZl5MigtM8sxtcM1YNGBdAakDx/bD0ckiQdzG/ntrDUauLqGTNK3dapRk0Tg9Jco658iyS17MjLhOawpMOWPS9JrfubtlC3daqRdSIca0osSbJ+kNfOzxyWdLYW3ZI02TMXGqBy61OjGX9yUDTZk9fO3mBqPBW2qdz6Hqm5Xy5gp9elJ4Sp3PrWaDBUxPeJxhf8xNhrSAW+a7b5vO7Cd77rufhBzuyjcuu6Nbr7BXmNGSxs5574ft+apm7rujXy9FiatgrcufV0n4wWGtW7m7qta402LhSx89EfSVZcJ6hnjUa/V/i+3jM7lnWC+tSoeVpa8NnXXmtcklonZI4G8jvCw4+k6QT1p9FM7Op1fG0yv/ho3FbEHZDRnb3SLW6jhUZqt54H/IXhS1Zw1y5qtt4H/IBGgEYAaARoBGgEaASARoBGgEYAaARoBGgEaASARoBGgEaARgBoBGgEaARoBIBGgEaARoBGAGgEaARoBGgEgEaARoBGAGgEaARoBGgEgEaARoBGgEYAaARoBGgEaASARoBGgEYlI0JNVTSV8Fq+HcPUAxoVS3TUQaaRrKnWA9Xxh4JG5We6q+BdJ3Y6yLSfWq6LTq1wMt5vfVOWTPdTy2iUHzdTo4zUAI0AjQDQCNAI0AgAjQCNAI0AjQDQCNAI0AjQCACNAI0AjQCNANAI0AjQCNAIAI0AjQCNAI0A0AjQCNAI0AgAjQCNAI0A0AjQCNAI0AgAjQCNAI0AjQDQCNAI0AjQCACNAI0AjQCNANAI0AjQCNAIAI0AjQCNAI0oAkAjQCNAIwA0AjQCNAI0AkAjQCNAI0AjADSCctNQQefiDmSmRULUERrlxU8D4fQk6+Q51BEa5cfxTI3aqCI0yg9zLKMHc19FFRFiF41FDaERoBEAGgEaARoBGgGgEaARoBGgEUBRVNRPs3JfmrpuhqghNMq/bewIJ69abYPUEBrlz9hAIGkt9D4qCI0K4PRPfpnUpU1fRgWhUUGMJy2foH7QqDCLOpNaowbqhwF/QdhUCRoBGgGgEaARoBGgEUUAaARoBGgEgEZQsxrZgbQEi2f4q4OK+vVz88b0lEtNZq7Gu3Ic4qU+6rTONQrbvrlwe1JCxGoby8y24f3hFQ9hcW9J3Wv0l70vfSAlwR29fTFLvlcHVv4626nSetfoiSe8H0hLujlbvpevX/EQ3keoUkZqRNRoBGgEgEaARoBGAGgEaARoBDVERT98zVOztEaF4UteGaV+aI0cYp2/vNzkTtFok7brEHWERg64x5/UNm66LmVbx22a20ElodHqbEpugCZ8qYGSz3oDdYRGDjD/LpRja/Mx6ogQG9AIAI0AjQCNAI0A0AjQCNAI6pe6vRfD5Nw6YaMGrZEDJqxcIAYaARoBGgEaVWWQ3BqNrXgXqUs0KoCDkqTEy2hfoCrRqABadoxK0tawJGmfl6pEowKwfiBJ3unYWlsbVYlGBTDZI0l3DcbWeCnt+lLlV7G3dY5Rh7RGRdL8JmoQjYpvSx+jBtGoGAKSNBiS1GZMPxWJRjEODkpqMoOS1GTMoJN97E8bX2TCsvqoSDSSJLUEkyL+W3d7HT1z3WFZ424qkZFaAs/koCVp/6AlSbuk5/tzNzEh6o7WKANrYlSSdoQTCWE79w6txm+WVTo44zZ7qc26b41m7T1avigtSeHcO0zGby2LvarmUmoSjZa4Zbl92dZN5dCpFcYlwcSSN0LdoFFhJF2Uvu9Z6gaNCsP9nKRmY0JquiRA3RAbFcbubUb6riXp1kmqhtaoQHZZ1sBQjyT1MnpHo6JpPd1H1dCp5U/TjHR6Q2Jt/wajE35qB43yZDZ+NfEqSWt6NbH11UZJIz5bkmS00IgUtdKprWErOCFJzfGW7+CQhUVolD+PDkuS+7AkybMjiBFoVAAtAUkaCkmS3Fw6R6OCOFuSPFtjA0PrZYRAo4Jxx28ssBa5HxeNCuauwbhGfqvtExRHFQ/415V3bGqJLfxKi/xd0RoVRnOLJI2bBSMZJlqjNSoMa4ORRn1Si73anJBAa7QS05bVOuGXZJrkQiM0KtanBn3rRYqBTi1vRvyKLv8p+UyEXh6N8qcj9t+ULUmaIMCmUwM0AjQCNAJAI0AjYMBfXxywiz/GdPALPaU4l7v70ahK6Sp+6m2rQV3nh4s/Fd8jtEbVSrS96EM0/1r6Zl/xp7KP2AgIsaFo7Jr8VtXYqb3x+ytuYj5RNHLK5p1Wyt/0eFIQe4IqRSNHnP7nqZ7jyQlbvr1s1UtUKRo5Yv4a79sHkjuy3uuoRzQK5b9L5J4UjahGNNI/jObY+EjWkY21fXk5ym2vaCT5/iTX1s9lT056DogbFtFI0pMnc25+jTpCIwd8nEqofriKDWgEaARoBIBGgEbAgL9oGn/YnjINke16Us/0UpVolBdun512TdKXeuMIoNHqWPbIG1ISzHF3/hq15ZzIaAIzal0jmVCKRmEd2rA9fxmpe0JsQCNAIwA0AjQCNAI0AsjFul83ujCYc/N8P3WERqvS9N/tnNsX0QiNVsfyj+TcfB5VhEYOOPWxUK7GimfyCbEdMUol0Bo5x/Od1ChoLP6Yoz9ELaCR83bv/NT1jr4iouekRpSf6utLI/+R1Ni6iGOZQ0krBU2N1fjNnJujN6BGZWpkfnkgZf2KIo618epiNWq4Go1qaaRWEF0pMxq1FnKhIZIzJOvGjNrXKHo4ZXW8kGO8mLM1PIYZla3Rdl98wfeud0myChnwRw4Ufx7ugjdCBWjk6kwsdUqS5Q1TCWiUN/ZwijfWWdQBGhXAq3vtpLVn9wRC1AIa5T/wH/FT7GhUNB1jkuTyH5fkZx5rNCqQzuX/otRATcBNtIBGgEZAbLSeZEz8wFVnNMob986MpCFqEo3yY/EBOyPtMWoSjfJjnvdeEWIDGgGgURbawpI0PipJXmPMAErUzYC/dDSHJyR57diUoQuNCEFrVADPHJYk95F1PYkn/0GSXtZPs2zzPGgi96NRheMNStJgsMDdf9EvyTvgCWVr6A6bk6t1kd7h4X5JG/uk5t/oTVlyPNZitbx+EI0qm9dJUtO5+e/YMjwsSedKco26wlmakedftfad15/7KNNdXX2SbgxKVqj555kZ/uq1t2n2D1r60KjycSdeerzRLDjdZ6qrS5Leu1f6+z53llbnh/e9Ux8/94O5j/Lg8PCgpNkeaXfvZ7cODw+nHenKizxHBuff0YNGlc+98U5j2rJedNp/HIrV+EyvtFX7bxyONU5JjdEbev/K/Hz2m7mbo8u7ut49PNw5/HPpPF255YWurp5WI8lr+tVszEDzjG4dk2aa0cgpTRFJaotIkvaYyNp98o7epcVtAYf7bO/q+vDw8NnDIXle3/hvzu/q6tK+RUmtEanFGDXcr09/ZlZ/t2rUNd3Vdbjrd9W0zXNGPGVAcoVtPbPbepdrQH/WI+kyNHLKo5KkeGvwQeve0TULsyOSZMy8JONxvt9UV9eTXQE1hDc8Ee8cJd05IU/Y8ob/tc8z3R/cO/dq7usNw8OSwpL+PLQhPiAb8Uv7R+U9o08b/j7emEX70SiNFWYAaTtXkjzxaHejPvzGNTuhjWZiS8iy8rpo5B1OPFh7UPvjoUtoQDovrA0vaMb2as6vvrCuynmUma6uWKzeeKO+3qutw7+UIm+RzgrL9ZykxNNXxo9GaZiR8WWW3xTUf6skNby49kUwZVltJ+KdmetnDnea7jr7juFjltS8WU3S8HBIGvPLc5Z0Z0iSR5Ku7Ftl2pzm4eGpQNdRqeFRfVx6uuscacYtz5nS7rCkjfF8szYapdPh8/l8Pp9i/ybY1Zcc7Uqu2TU/sX3S6KDz1uijgbMnJKtfF0ldXQEp+la5X5T8o/GOyvtGyazWGkn6pjSTNBZ7Wu6XJDtcTaOUtf8x5PUfT167JvUZ/vMu/XB8aWhwLU5m3FZk6dbJjxgd7XPcGknShDTdvxSgz7jkHj1LShxj6GZnx4qmThg2OnBtokwS1x+awmiUStjfHlvwjUvpz/B7vYlIKby4JnPDxFvDSX+sd8t3912pq09rIBQPZ2zJO9W/2lxw3qPqkkwwrtHW4eg50rUPDQ5tiyU8nwjfRitcozXv1KKJsEhjx48fPz4STu72b3k8vjBh3T1f0eXWEguxEw3P8HBI0ujAeYmEOWl/UKt1atbDAcmzx26Ja9h1jqToW87sk3ptSZ+JH87Vh0apHDpw4MCBAwd+9KGR715xxRVXXKnkQUggKGmfiUr6RGXfe+Dq6paavhG8J7ba1RWQdO1bWySF90qalucP4/HWKtz59El/SqcW2dAqKXKRpGiP2iYvGdSPuW6UnY292VL9xrgWr7JckuYqfmrQxnufOm77Ulras1+S1BOQ9L5+928Zs9fzutWO8q9nnn3DyS3Jvd/ciZckTc/269WZZk1YVrB5hhB7iXNSp1u0s4cqkfgZeUylF93jp89WXzj5i0SsUUmnt6rppTe8s8+S9FerDBTec0mHpHs/nxJEhXySdObUp/fr3scvkhofuguNlq8XpQ43ojlKuPlFe8NiZRfcsLok/fDSZI3mQiFJs+1Gll7e2ys1fWqV1ui+T0rSl760nDIZ0FXSpdK0Jemv3/eTtzU9OtGPRgkWf5za/pwKpazu6ZUZCiaGzuPGVPiPxl3e9KHaVVK31ClNWJLe9av73/mPl38390Gmlrv2C6TpYGaOP/yBiR54J9eNlljluaBd8RqJXcXpqPRym9B0Uu88kZlh7qyHzalHih5hzV2uaqDO78UuIzPn19GX5X4jQCNAI0AjADQCNAI0AjQCQKMkcs7IHUGM/Kjbq9i/c1uurTZmoJETXpfzLaGtmIFGDog8WHiXB2gUZ+4K6p4QG2iNKgL3/0pZfe09uIBG+dO4M/mF2VYTKqBRISwmP9Pa8GlUQKNCGEvWyINGhNiARoBGAGh0ZECS1+yNry3gAxrlT1tAkm5JhNkBdECj/GkOD0rStlBs1X0KHdAof6yjktS0Nb56Vwgd0Ch/pgOS1PBsfLXy58JHo5XJ2QaUc3aaeCi0P34CzS3YUDDrfhW7/YGc/Y5ddn93XBp7DVYDrz2uXo3M5PZcm8Pj5T4Bb2JmkMFuLzpUq0bzt+XeXvbJsm4JSfJO6YmtyFC9GkVuXucT8F9iFAg3nbhs2kjzvCW0SmOj9eZS6cjRPo9mLHnHsIgBP9AarQfeKboxNCqa6fgkwonXSkxvxAc6NUAjQCNAIwA0AkZq60n795NWyvkTMBqVn4t6M9Pm+tbgg83UzuTVcVSoZo0ef3ydPvi1e1LVRQU6tUJao+upfEJsQCNAIwA0AjQCNAI0AkAjQCNAI0AjADQCNAI0AjQCQCNAo8rFLs1hwjVZOA344bT+3X9e7CFulWTfVPSZzNsn0Khq2+3iZ+z66rR0bSnO5SgaVStPHiv+GDM6dqAU57K33gp/zwACVgJlnjqeEBvQCNAI0AgAjQCNAI0AjQDWRaMwZYxGxWNTxnVA2X9Tu9JQyOuPMdWt0R28X6oiiFIEAAAAAGvF/w/0YJ/klH1//gAAAABJRU5ErkJggg==',spots:{"1": [13.2, 6.88], "2": [34.6, 6.28], "3": [50.1, 6.38], "4": [70.9, 7.74], "10-1": [89.3, 7.44], "10-2": [93.9, 14.22], "10-3": [88.8, 20.25], "5-1": [10.1, 26.03], "5-3": [20.5, 23.87], "5-2": [14.9, 33.42], "8-1": [58.2, 23.57], "8-2": [68.5, 23.57], "8-3": [62.9, 30.6], "6-3": [34.1, 35.73], "6-1": [45.3, 33.77], "6-2": [39.5, 43.12], "9-1": [81.7, 35.23], "9-2": [91.8, 35.23], "9-3": [86.7, 42.46], "7": [10.7, 45.33], "11-1": [57.8, 44.52], "11-2": [65.6, 44.83], "12-4": [23.7, 54.67], "12-3": [37.56, 59.52], "13-3": [47.03, 58.5], "13-4": [51.56, 57.05], "13-2": [56.78, 57.0], "13-1": [57.9, 63.41], "12-1": [25.51, 71.14], "12-2": [35.75, 71.14], "14-2": [24.88, 86.54], "14-1": [33.17, 85.81], "14-3": [24.88, 93.49], "14-6": [45.22, 87.42], "14-5": [45.22, 93.05], "14-4": [44.18, 96.16], "試作MC②": [56.92, 93.34], "試作MC①": [69.11, 93.34]}}];
+function mapDlg(){
+  const cur=$('#machine').value;let ti=Math.max(0,IMGS.findIndex(m=>m.spots[cur]));
+  const draw=()=>{const m=IMGS[ti],sp=m.spots[cur];
+    openDlg(`<h3>${t('mapT')}<button class="x" aria-label="閉じる">×</button></h3>
+     <p class="hint" style="margin:0 0 8px">${t('mapH')}</p><div class="mapw"><div class="map" id="map"><img src="${m.src}" alt="${m.n}の配置図">${sp?`<i style="left:${sp[0]}%;top:${sp[1]}%"></i>`:''}</div></div>`);
+    
+    $('#map').onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+      let best='',bd=1e9;for(const [k,[sx,sy]] of Object.entries(m.spots)){const d=(sx-x)**2+((sy-y)*r.height/r.width)**2;if(d<bd){bd=d;best=k}}
+      if(bd>64){toast(t('mapMiss'));return}
+      if(![...$('#machine').options].some(o=>o.value===best)){toast(best+' はリストにありません');return}
+      $('#machine').value=best;clearErr('machine');closeDlg();renderForm();toast(t('mapPick',{c:best}))};
+  };draw();
+}
+$('#mapBtn').onclick=mapDlg;
+function renderForm(){
+  $('#dateShow').textContent=fmtD($('#date').value)||'選択してください';
+  const kako=dept()==='加工';
+  
+  $('#partX').hidden=$('#part').value!==OTHER;$('#machineX').hidden=$('#machine').value!==OTHER;
+  $('#ngX').hidden=$('#ng').value!=='51+';
+  const note=$('#note').value.trim();
+  const a=note.length>=3?classify(note,dept()):null;
+  $('#autoBox').hidden=!(a&&a.qcNeed);
+  $('#autoBox').innerHTML='<b>'+esc(t('qc'))+'</b>';
+}
+function syncAct(e){const th=$('#timeH').value,tm=$('#timeM').value;if(!th)return;
+  const ah=$('#actH'),am=$('#actM');
+  [...ah.options].forEach(o=>o.disabled=!!o.value&&o.value<th);
+  const fromTime=e&&(e.target.id==='timeH'||e.target.id==='timeM');
+  if(!ah.value||ah.value<th||fromTime&&(ah.value+':'+(am.value||'00'))<(th+':'+(tm||'00'))){ah.value=th;if(tm)am.value=tm}
+  [...am.options].forEach(o=>o.disabled=!!o.value&&ah.value===th&&!!tm&&o.value<tm);
+  if(ah.value===th&&tm&&(!am.value||am.value<tm))am.value=tm}
+$('#form').addEventListener('change',syncAct);
+$('#form').addEventListener('change',renderForm);
+$('#note').addEventListener('input',()=>{clearTimeout(renderForm.t);renderForm.t=setTimeout(renderForm,250)});
+function clearErr(k){const w=document.querySelector(`[data-k="${k}"]`);if(w)w.classList.remove('bad')}
+$('#form').addEventListener('input',e=>{const w=e.target.closest('[data-k]');if(w)w.classList.remove('bad')});
+$('#form').addEventListener('change',e=>{const w=e.target.closest('[data-k]');if(w)w.classList.remove('bad')});
+
+function resetForm(rec){
+  editing=rec||null;
+  $('#date').value=rec?.date||today();
+  setHM('timeH','timeM',rec?.time||nowT());setHM('actH','actM',rec?.actTime||'');syncAct();
+  setSel('part',rec?.part);$('#process').value=rec?.process||'';setSel('machine',rec?.machine);
+  $('#note').value=rec?.content||'';
+  $('#actNote').value=rec?(rec.actionNote||rec.action||''):'';
+  const ng=rec?.ng;$('#ng').value=!ng||+ng===0?'':(+ng<=50?String(+ng):'51+');$('#ngX').value=+ng>50?ng:'';
+  $$('[data-k]').forEach(w=>w.classList.remove('bad'));
+  const rb=$('#retBox');
+  if(rec){rb.hidden=false;rb.innerHTML=rec.retComment?`<b>${t('ret')}：</b>${esc(rec.retComment)}<br><small>${esc(rec.retBy)}</small><br>${t('retFix')}`:`<b>${t('editT')}</b>`;}
+  else rb.hidden=true;
+  $('#submitBtn').textContent=rec?t('submitEdit'):t('submit');
+  renderForm();
+}
+function collect(){
+  const v=id=>$('#'+id).value;
+  const hm=(h,m)=>v(h)&&v(m)?v(h)+':'+v(m):'';
+  const note=$('#note').value.trim(),aNote=$('#actNote').value.trim();
+  const r={dept:dept(),date:v('date'),time:hm('timeH','timeM'),part:getSel('part'),process:v('process'),machine:getSel('machine'),
+    event:'',note:'',content:note,
+    actTime:'',actionSel:'',actionNote:'',action:'',ng:''};
+  if(!F.later){r.actTime=hm('actH','actM');r.actionNote=aNote;r.action=aNote;r.actionCat=classifyAct(aNote);r.ng=v('ng')==='51+'?$('#ngX').value.trim():v('ng')}
+  Object.assign(r,classify(note,r.dept),{itemOther:'',qDim:false,qOut:false,qTry:false});
+  return r;
+}
+function validate(r){
+  const bad=[],kako=r.dept==='加工';
+  if(!r.date||r.date>today())bad.push('date');
+  if(!r.time)bad.push('time');
+  if(!r.part)bad.push('part');if(!r.process)bad.push('process');
+  if(kako&&!r.machine)bad.push('machine');
+  if(r.content.length<3)bad.push('event');
+  if(!F.later){
+    if(!r.actTime||r.actTime<r.time)bad.push('actTime');
+    if(r.ng!==''&&!/^\d+$/.test(r.ng))bad.push('ng');
+    if(r.actionNote.length<3)bad.push('action');
+  }
+  return bad;
+}
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!meM()){pickUser(true);return}
+  const r=collect(),bad=validate(r);
+  $$('[data-k]').forEach(w=>w.classList.toggle('bad',bad.includes(w.dataset.k)));
+  if(bad.length){const w=document.querySelector(`[data-k="${bad[0]}"]`);w.scrollIntoView({block:'center'});toast(t('errN',{n:bad.length}));return}
+  openDlg(`<h3>${t('confirmQ')}<button class="x" aria-label="閉じる">×</button></h3>${detailDl({...r,m4:'',qcNeed:false,name:me})}
+    <div class="btns"><button class="btn sub" type="button" id="back">${t('back')}</button><button class="btn" type="button" id="send">${t('send')}</button></div>`);
+  $('#back').onclick=closeDlg;
+  $('#send').onclick=async()=>{
+    $('#send').disabled=true;
+    try{
+      r.lang=LANG;r.contentJa='';r.actionNoteJa='';
+      if(GAS&&(!isJa(r.content)||(r.actionNote&&!isJa(r.actionNote)))){
+        const [c,a]=await gas('apiTranslate',[r.content,r.actionNote]);
+        r.contentJa=isJa(r.content)?'':c;r.actionNoteJa=r.actionNote&&!isJa(r.actionNote)?a:'';
+        Object.assign(r,classify(cJa(r),r.dept));r.actionCat=classifyAct(r.actionNoteJa||r.actionNote);
+      }
+      await API.save(editing?{...r,id:editing.id}:r,me);closeDlg();toast(t('sent'));resetForm();await load();show(document.body.classList.contains('worker')?'input':'list');window.scrollTo(0,0)}
+    catch(err){$('#send').disabled=false;toast(String(err))}
+  };
+});
+
+/* ---------- 詳細・一覧 ---------- */
+function detailDl(r,showName){
+  const ja=showName;const L=k=>ja?JA[k]:t(k);
+  const it=r.item==='その他'?'その他：'+r.itemOther:r.item;
+  const qc=r.qcNeed?'品管確認が必要':'';
+  return `<dl>
+   <dt>${L('d_who')}</dt><dd>${esc(r.dept)}　${esc(r.name)}</dd>
+   <dt>${L('d_dt')}</dt><dd>${esc(fmtD(r.date))} ${esc(r.time)}</dd>
+   ${r.m4?`<dt>4M区分</dt><dd>${esc(r.m4)}／${esc(r.kind)}／${esc(it)}${r.mgrBy?'':'<br><small style="color:var(--mute)">内容から自動で振り分け（課長が確認）</small>'}</dd>`:''}
+   <dt>${L('d_pp')}</dt><dd>${esc(r.part)}／${esc(r.process)}</dd>
+   ${r.machine?`<dt>${L('d_m')}</dt><dd>${esc(r.machine)}${showName&&mName(r.machine)?'<br><small style="color:var(--mute)">'+esc(mName(r.machine))+'</small>':''}</dd>`:''}
+   <dt>${L('d_c')}</dt><dd>${ja?esc(cJa(r))+(r.contentJa?'<br><small style="color:var(--mute)">原文：'+esc(r.content)+'</small>':''):esc(r.content)}</dd>
+   ${qc?`<dt>${L('d_qc')}</dt><dd style="color:var(--wink);background:var(--wbg);font-weight:700">${esc(L('d_qcv'))}</dd>`:''}
+   <dt>${L('d_a')}</dt><dd>${r.action?esc(r.actTime)+'　'+esc(ja?aJa(r):(r.actionSel?tAct(r.actionSel)+(r.actionNote?'：'+r.actionNote:''):r.action))+(ja&&actCat(r)?'<br><small style="color:var(--mute)">処置区分：'+esc(actCat(r))+'（自動）</small>':'')+(ja&&r.actionNoteJa?'<br><small style="color:var(--mute)">原文：'+esc(r.actionNote)+'</small>':''):'<span style="color:var(--wink);background:var(--wbg);font-weight:700;padding:0 4px">'+L('notYet')+'</span>'}</dd>
+   ${r.notes?`<dt>${ja?'追記':L('d_a')}</dt><dd style="background:var(--bg3);padding:4px 6px;border-radius:6px">${esc(r.notes)}</dd>`:''}
+   ${r.action?`<dt>${L('d_ng')}</dt><dd>${esc(r.ng||0)}</dd>`:''}
+  </dl>`;
+}
+function stepIdx(r){const s=status(r);return {'差戻し':0,'処置待ち':0,'課長確認待ち':1,'品管確認待ち':2,'完了':3}[s]}
+function flowBar(r){const i=stepIdx(r),done=status(r)==='完了';return `<div class="flow">${STEPS.map((s,k)=>`<span class="${done||k<i?'on':k===i?'now':''}" title="${s}"></span>`).join('')}</div>`}
+function stCls(s){return s==='完了'?'done':(s==='差戻し'||s==='処置待ち')?'todo':''}
+function itemHtml(r){const s=status(r),ja=meM()&&meM().role!=='作業員';return `<button type="button" class="it" data-id="${esc(r.id)}">
+   <div class="top"><span class="st ${stCls(s)}">${esc(ja?s:tSt(s))}</span>${ja?`<span class="st m4">${esc(r.m4)}・${esc(r.kind)}</span>`:''}${r.qcNeed?'<span class="st" style="background:var(--warn);color:var(--ink)">品管</span>':''}<span>${esc(fmtD(r.date).slice(5))} ${esc(r.time)}　${esc(r.name)}</span></div>
+   <div class="ct">${esc(ja?cJa(r):r.content)}</div>
+   <div class="top"><span>${esc(r.part)}／${esc(r.process)}${r.machine?'／'+esc(r.machine):''}</span></div>${flowBar(r)}</button>`}
+function bindItems(root){$$(root+' .it').forEach(b=>b.onclick=()=>openRec(b.dataset.id))}
+function renderList(){
+  const st=$('#lStatus').value,mine=$('#lMine').value==='me';
+  const rs=recs.filter(r=>(!st||status(r)===st)&&(!mine||r.name===me)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  $('#list').innerHTML=rs.length?rs.map(itemHtml).join(''):`<p class="empty">${t('empty')}</p>`;
+  bindItems('#list');
+}
+function openRec(id){
+  const r=recs.find(x=>x.id===id);if(!r)return;
+  const s=status(r),m=meM(),i=stepIdx(r);
+  const who=[['入力',r.action?r.name+'（'+r.actTime+'）':''],['課長確認',r.mgrBy&&r.mgrBy+'（'+r.mgrAt+'）'+(r.mgrComment?'　'+r.mgrComment:'')],['品管確認',r.qcNeed?(r.qaBy&&r.qaBy+'（'+r.qaAt+'）'+(r.qaComment?'　'+r.qaComment:'')):'対象外（品質に関わる事象のみ）']];
+  const canEdit=m&&r.name===me&&(s==='差戻し'||s==='処置待ち');
+  const myTurn=m&&ROLE_DO[m.role]===s&&(m.role==='品管'||m.dept===r.dept);
+  const jv=m&&m.role!=='作業員';
+  openDlg(`<h3><span class="st ${stCls(s)}">${esc(jv?s:tSt(s))}</span><button class="x" aria-label="閉じる">×</button></h3>
+   ${detailDl(r,m&&m.role!=='作業員')}
+   <ol class="steps">${who.map(([k,v],n)=>`<li class="${v&&!v.startsWith('対象外')?'on':n===i&&s!=='完了'?'now':''}"><div>${k}<br><small>${esc(v||'—')}</small></div></li>`).join('')}</ol>
+   <div class="btns">
+    ${canEdit?`<button class="btn" type="button" id="doEdit">${t('fix')}</button>`:''}
+    ${m&&ROLE_DO[m.role]?`<button class="btn sub" type="button" id="doNote">追記する</button>`:''}
+    ${myTurn?`<button class="btn" type="button" id="doAct">確認する</button>`:''}
+   </div>`);
+  if(canEdit)$('#doEdit').onclick=()=>{closeDlg();resetForm(r);show('input');if(s==='処置待ち')$('[data-k=actTime]').scrollIntoView({block:'center'})};
+  if(myTurn)$('#doAct').onclick=()=>actDlg(r);
+  if($('#doNote'))$('#doNote').onclick=()=>noteDlg(r);
+}
+function noteDlg(r){
+  openDlg(`<h3>追記する<button class="x" aria-label="閉じる">×</button></h3>
+   ${detailDl(r,true)}
+   <label class="f" data-k="nt"><span>追記する内容<em>必須</em></span><textarea id="nt" placeholder="例：同じ不具合が先月もあったため、主軸の点検周期を見直す"></textarea><div class="msg">追記する内容を書いてください</div></label>
+   <p class="hint">追記は記録に書き足され、名前と日時が残ります。確認の状態は変わりません。</p>
+   <button class="btn" type="button" id="ntOk">追記を保存する</button>`);
+  $('#ntOk').onclick=async()=>{const x=$('#nt').value.trim();if(!x){$('[data-k=nt]').classList.add('bad');return}
+    try{await API.act(r.id,'note',me,'',{text:x});closeDlg();toast('追記しました');await load()}catch(err){toast(String(err))}};
+}
+function actDlg(r){
+  const m=meM(),mg=m.role==='課長'||m.role==='部長';
+  openDlg(`<h3>${m.role==='部長'?'課長確認（部長が代わりに確認）':m.role+'確認'}<button class="x" aria-label="閉じる">×</button></h3>
+   ${detailDl(r,true)}
+   ${mg?`<details class="card" style="padding:12px;background:var(--bg3)"><summary style="cursor:pointer;font-size:14px;font-weight:700;min-height:32px">4M区分・品管確認の修正（必要なときだけ）</summary>
+     <div class="row" style="margin-top:8px"><select id="eM4" aria-label="4M区分">${M4.map(x=>`<option${x===r.m4?' selected':''}>${x}</option>`).join('')}</select>
+     <select id="eKind" aria-label="種類">${KINDS.map(x=>`<option${x===r.kind?' selected':''}>${x}</option>`).join('')}</select></div>
+     <select id="eItem" aria-label="項目" style="margin-top:8px"></select>
+     <label class="chk"><input type="checkbox" id="eQc"${r.qcNeed?' checked':''}><span>品管の確認が必要（品質に関わる事象）</span></label></details>`:''}
+   <label class="f" data-k="cm"><span>コメント（任意）</span><textarea id="cm"></textarea></label>
+   <div class="btns"><button class="btn" type="button" id="ok">確認印を押す</button></div>
+   <p class="hint" style="margin-top:8px">内容を書き足したいときは、記録の画面の「追記する」から書けます。</p>`);
+  const fillItem=()=>{const k=$('#eKind').value,list=k==='異常'?['異常発生']:ITEMS[r.dept][$('#eM4').value][KINDS.indexOf(k)];
+    $('#eItem').innerHTML=list.map(x=>`<option${x===r.item?' selected':''}>${esc(x)}</option>`).join('')};
+  if(mg){fillItem();$('#eM4').onchange=fillItem;$('#eKind').onchange=fillItem}
+  const go=async(type)=>{
+    const cm=$('#cm').value.trim();
+    try{await API.act(r.id,type,me,'',mg?{comment:cm,m4:$('#eM4').value,kind:$('#eKind').value,item:$('#eItem').value,qcNeed:$('#eQc').checked}:{comment:cm});closeDlg();toast('確認しました');await load()}
+    catch(err){toast(String(err))}
+  };
+  $('#ok').onclick=()=>go('confirm');
+}
+
+/* ---------- 承認 ---------- */
+function myQueue(){const m=meM();if(!m||!ROLE_DO[m.role])return [];return recs.filter(r=>status(r)===ROLE_DO[m.role]&&(m.role==='品管'||r.dept===m.dept))}
+function renderAppr(){
+  const m=meM(),q=myQueue();
+  $('#badge').hidden=!q.length;$('#badge').textContent=q.length;
+  if(!m||!ROLE_DO[m.role]){
+    const mine=recs.filter(r=>r.name===me&&['処置待ち','差戻し'].includes(status(r)));
+    $('#apprHead').innerHTML=`<h2>${t('myT')}</h2><p class="hint" style="margin:0">${t('myH')}</p>`;void `確認は課長と品管が行います。下は自分の記録のうち、処置の追記や修正が必要なものです。</p>`;
+    $('#apprList').innerHTML=mine.length?mine.map(itemHtml).join(''):`<p class="empty">${t('noTodo')}</p>`;
+    bindItems('#apprList');return;
+  }
+  const late=recs.filter(r=>(m.role==='品管'||r.dept===m.dept)&&status(r)==='処置待ち'&&r.date<today());
+  $('#apprHead').innerHTML=`<h2>${esc(m.role==='部長'?'課長':m.role)}の確認待ち <span>${q.length}件</span></h2>
+   <p class="hint" style="margin:0 0 ${late.length?10:0}px">${{'課長':'異常内容・処置結果に問題が無いか確認してください。確認印だけでも、コメント付きでも構いません。','部長':'課長の代わりに確認できます。確認者として部長の名前が残ります。','品管':'品質に関わる事象（寸法異常・流出の可能性・トライ／初品など）の記録だけが届きます。'}[m.role]}</p>
+   ${late.length?`<div class="alert">前日以前で処置が未記入の記録が ${late.length} 件あります（一覧の「処置待ち」）</div>`:''}
+   ${q.length>1?'<button class="btn sub" type="button" id="bulk" style="margin-top:10px">表示中の '+q.length+' 件をまとめて確認</button>':''}`;
+  $('#apprList').innerHTML=q.length?q.map(itemHtml).join(''):'<p class="empty">確認待ちはありません</p>';
+  bindItems('#apprList');
+  const b=$('#bulk');if(b)b.onclick=()=>{
+    openDlg(`<h3>${q.length}件をまとめて確認<button class="x" aria-label="閉じる">×</button></h3>
+     <p class="hint" style="margin:0 0 12px">一覧の内容を確認したうえで確認印を押します。</p>
+     <button class="btn" type="button" id="ok">確認印を押す</button>`);
+    $('#ok').onclick=async()=>{const pin='';
+      try{for(const r of q)await API.act(r.id,'confirm',me,pin,{});closeDlg();toast(q.length+'件を確認しました');await load()}catch(err){toast(String(err))}};
+  };
+}
+
+/* ---------- 集計 ---------- */
+function renderSum(){
+  const dp=$('#sDept').value,rs=recs.filter(r=>!dp||r.dept===dp);
+  const cnt=s=>rs.filter(r=>status(r)===s).length;
+  const open=rs.filter(r=>status(r)!=='完了').length,ng=rs.reduce((a,r)=>a+(+r.ng||0),0);
+  $('#kpi').innerHTML=[[rs.length,'件数',''],[cnt('課長確認待ち')+cnt('品管確認待ち'),'確認待ち','hot'],[open,'未完了',''],[ng,'NG数 合計','']].map(([n,l,c])=>`<div class="${c}"><b>${n}</b><span>${l}</span></div>`).join('');
+  const mx=Math.max(1,...M4.flatMap(a=>KINDS.map(k=>rs.filter(r=>r.m4===a&&r.kind===k).length)));
+  $('#matrix').innerHTML=`<tr><th></th>${KINDS.map(k=>`<th>${k}</th>`).join('')}<th>計</th></tr>`+M4.map(a=>`<tr><td class="h">${a}</td>${KINDS.map(k=>{const n=rs.filter(r=>r.m4===a&&r.kind===k).length;return `<td><span class="heat" style="background:${n?`color-mix(in srgb,var(--acc) ${20+70*n/mx}%,transparent)`:'transparent'};color:${n/mx>.5?'#1a0f1f':'inherit'}">${n||'·'}</span></td>`}).join('')}<td>${rs.filter(r=>r.m4===a).length}</td></tr>`).join('');
+  const bars=(el,pairs)=>{const m=Math.max(1,...pairs.map(p=>p[1]));$(el).innerHTML=pairs.length?pairs.map(([l,n])=>`<div class="b"><span>${esc(l)}</span><div><i style="width:${100*n/m}%"></i></div><span>${n}</span></div>`).join(''):'<p class="empty">データがありません</p>'};
+  bars('#byStatus',STATUS.map(s=>[s,cnt(s)]));
+  const ga={};rs.filter(r=>r.action).forEach(r=>{const k=actCat(r);ga[k]=(ga[k]||0)+1});bars('#byAct',Object.entries(ga).sort((a,b)=>b[1]-a[1]));
+  const g={};rs.forEach(r=>{const k=r.machine?r.machine+(mName(r.machine)?'　'+mName(r.machine):''):r.process;g[k]=(g[k]||0)+1});
+  bars('#byMach',Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,8));
+}
+$('#copyBtn').onclick=async()=>{
+  const H=[['状態',status],['部署','dept'],['名前','name'],['日付','date'],['時刻','time'],['4M区分','m4'],['種類','kind'],['項目',r=>r.item==='その他'?'その他:'+r.itemOther:r.item],['品番','part'],['工程','process'],['機械№','machine'],['機械名',r=>mName(r.machine)],['異常・変化点内容',cJa],['原文(異常内容)',r=>r.contentJa?r.content:''],['品管連絡要',r=>r.qcNeed?'要':''],['処置時刻','actTime'],['処置内容',aJa],['処置区分',actCat],['入力言語',r=>({id:'インドネシア語',es:'スペイン語'})[r.lang]||'日本語'],['NG数','ng'],['課長','mgrBy'],['課長コメント','mgrComment'],['品管','qaBy'],['品管コメント','qaComment'],['追記','notes']];
+  const rs=recs.filter(r=>!$('#sDept').value||r.dept===$('#sDept').value);
+  const tsv=[H.map(h=>h[0]),...rs.map(r=>H.map(([,f])=>String(typeof f==='function'?f(r):r[f]??'').replace(/[\t\n\r]+/g,' ')))].map(a=>a.join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(tsv);toast(rs.length+'件をコピーしました')}catch(e){toast('コピーできませんでした')}
+};
+
+/* ---------- 画面切替・読み込み ---------- */
+function show(v){$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===v)));window.scrollTo(0,0)}
+$$('#nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='input'&&editing)resetForm();show(b.dataset.v)});
+function shiftMonth(n){let [y,m]=month.split('-').map(Number);m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}const v=y+'-'+pad(m);if(v>today().slice(0,7))return;month=v;load()}
+$('#mPrev').onclick=()=>shiftMonth(-1);$('#mNext').onclick=()=>shiftMonth(1);
+function renderMine(){const [yy,mm]=month.split('-').map(Number);$('#mLab').textContent=LANG==='ja'?`${yy}年${mm}月`:`${pad(mm)}/${yy}`;$('#mNext').disabled=month>=today().slice(0,7);$('#mNext').style.opacity=$('#mNext').disabled?.35:1;const mine=recs.filter(r=>r.name===me).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  $('#mineT').textContent=t('mineT');$('#mineH').textContent=mine.length?t('mineH'):t('mineNone');
+  $('#mineList').innerHTML=mine.map(r=>`<button type="button" class="it" data-mine="${esc(r.id)}"><div class="top" style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute)"><span>${esc(fmtD(r.date))}</span><span>${esc(r.part)}</span><span>${esc(r.machine)}</span></div><div style="margin-top:4px;font-size:15px"><span style="color:var(--acc);font-weight:700">${esc(($('[data-i=time]')||{}).textContent||'発生時刻')} ${esc(r.time)}</span>　${esc(r.content)}</div>${(r.actionNote||r.action)?`<div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:15px"><span style="color:var(--acc);font-weight:700">${esc(($('[data-i=actTime]')||{}).textContent||'対応')} ${esc(r.actTime)}</span>　${esc(r.actionNote||r.action)}</div>`:''}</button>`).join('');
+  $$('#mineList [data-mine]').forEach(b=>b.onclick=()=>{const r=recs.find(x=>x.id===b.dataset.mine);if(r)openDlg(`<h3>${esc(fmtD(r.date))} ${esc(r.time)}<button class="x" aria-label="閉じる">×</button></h3>${mineDl(r)}`)})}
+function mineDl(r){const lb=k=>($('[data-i='+k+']')||{}).textContent||k;const ja=LANG==='ja';
+  return `<dl>${[[t('d_dt'),fmtD(r.date)+' '+r.time],[t('d_pp'),r.part+'／'+r.process],[t('d_m'),r.machine],[lb('content'),r.content],[lb('actTime'),r.actTime],[lb('action'),r.actionNote||r.action],[t('d_ng'),r.ng||'0']].map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`}
+function renderMyRet(){const mine=recs.filter(r=>r.name===me&&status(r)==='差戻し');
+  $('#myRet').innerHTML=mine.map(r=>`<button type="button" class="alert" style="display:block;width:100%;text-align:left;border:0;margin:0 0 10px;font:inherit;font-weight:700;min-height:44px" data-ret="${esc(r.id)}">${esc(t('ret'))}：${esc(fmtD(r.date))} ${esc(r.time)}　${esc(r.retComment)}<br><small>${esc(t('fix'))} →</small></button>`).join('');
+  $$('#myRet [data-ret]').forEach(b=>b.onclick=()=>openRec(b.dataset.ret))}
+function renderAll(){renderMyRet();renderMine();renderList();renderAppr();renderSum();
+  const uniq=k=>[...new Set(recs.map(r=>r[k]).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+  $('#partList').innerHTML=uniq('part');$('#procList').innerHTML=uniq('process');$('#machList').innerHTML=uniq('machine')}
+async function load(){recs=await API.list(month);renderAll()}
+const onMonth=v=>{month=v||today().slice(0,7);$('#lMonth').value=$('#sMonth').value=month;load()};
+$('#lMonth').onchange=e=>onMonth(e.target.value);$('#sMonth').onchange=e=>onMonth(e.target.value);
+$('#lStatus').innerHTML+=STATUS.map(s=>`<option>${s}</option>`).join('');
+$('#lStatus').onchange=renderList;$('#lMine').onchange=renderList;
+$('#sDept').hidden=true;
+$('#sDept').onchange=renderSum;
+
+(async()=>{
+  $('#demoNote').hidden=true;
+  $('#lMonth').value=$('#sMonth').value=month;
+  try{const d=await API.init();master=d.master;if(d.lists)LISTS={...DEFAULT_LISTS,...d.lists};if(d.me){me=d.me;authed=true}}catch(e){toast('読み込みに失敗しました：'+e)}
+  applyLang();buildSelects();
+  if(authed)$('#who').disabled=true;
+  if(!meM()){me=null;if(authed||!GAS||master.length)pickUser(true)}
+  refreshWho();resetForm();await load();
+})();
+}
+</script>
+</body>
+</html>
