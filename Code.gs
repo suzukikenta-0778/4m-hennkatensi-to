@@ -12,9 +12,10 @@ const FIELDS = [
   ['actTime','対応時刻'],['actionSel','処置(選択)'],['actionCat','処置区分(自動)'],['actionNote','処置補足(原文)'],['actionNoteJa','処置補足(日本語訳)'],['action','結果内容・処置内容'],['ng','NG数'],['checker','確認印の担当'],
   ['mgrBy','課長'],['mgrAt','課長確認日時'],['mgrComment','課長コメント'],
   ['qaBy','品管'],['qaAt','品管確認日時'],['qaComment','品管コメント'],['notes','追記'],
-  ['status','状態'],['createdAt','登録日時'],['updatedAt','更新日時']
+  ['status','状態'],['createdAt','登録日時'],['updatedAt','更新日時'],
+  ['canceled','取消']   // 列を足すときは必ず最後に足す（既存の行がずれないように）
 ];
-const BOOL = ['qDim','qOut','qTry','qcNeed'];
+const BOOL = ['qDim','qOut','qTry','qcNeed','canceled'];
 const CLEAR = ['retComment','retBy','mgrBy','mgrAt','mgrComment','qaBy','qaAt','qaComment'];
 const ROLE_DO = {'課長':'課長確認待ち','部長':'課長確認待ち','品管':'品管確認待ち'};
 const TZ = 'Asia/Tokyo';
@@ -43,7 +44,7 @@ function setup() {
     const names = ['タケ','カツ','金田','甲斐','高橋','サユリ','タルピ','プトラ','ミカ','ディア','ウィスヌ','ヘリー','フェル','トリヴァ','ムルディ'];
     const rows = names.map(n => [n, '加工', '作業員', '']).concat([['鈴木', '加工', '課長', ''], ['浅見', '加工', '部長', ''], ['品質管理課', '加工', '品管', '']]);
     ms.getRange(2, 1, rows.length, 4).setValues(rows);
-    ms.getRange(1, 6).setValue('役割は 作業員（入力画面のみ） / 課長（確認） / 部長（全画面・課長の代わりに確認可） / 品管（品質に関わる事象の確認）。部署は 加工。メールアドレスは会社のGoogleアカウント（承認者は必ず登録。開くだけで本人と判別します）。');
+    ms.getRange(1, 6).setValue('役割は 作業員（入力画面のみ） / 課長（確認） / 部長（全画面・課長の代わりに確認可） / 品管（品質に関わる事象の確認）。部署は 加工。メールアドレスは空でもかまいません（空なら、開いたときに名前を選びます。入れておくと会社のGoogleアカウントで本人と判別し、名前を選ばずに済みます）。');
   }
   let ls = ss.getSheetByName('リスト');
   if (!ls) {
@@ -114,7 +115,13 @@ function lists_() {
     .map(r => ({ g: r[0], e: r[1], m4: r[2], kind: r[3] || '異常', qc: r[4] === '○' }));
   return out;
 }
-function sheet_() { return SpreadsheetApp.getActive().getSheetByName('記録'); }
+function sheet_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName('記録');
+  // 新しい列（取消など）が見出しに無ければ足す
+  const last = FIELDS[FIELDS.length - 1][1];
+  if (sh.getRange(1, FIELDS.length).getDisplayValue() !== last) sh.getRange(1, 1, 1, FIELDS.length).setValues([FIELDS.map(f => f[1])]).setFontWeight('bold');
+  return sh;
+}
 function now_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'); }
 function toObj_(row) {
   const o = {};
@@ -141,8 +148,48 @@ function find_(id) {
 function isJa_(t) { return /[\u3040-\u30ff\u4e00-\u9faf]/.test(t || ''); }
 function toJa_(t) {
   if (!t || isJa_(t)) return '';
+  // 日本語かローマ字で書く運用。ローマ字はかなに直す（漢字への変換は集計アプリで行う）
+  if (isRomaji_(t)) { const k = romaToKana_(t); if (k.rate >= 0.75) return k.text; }
   try { return LanguageApp.translate(t, '', 'ja'); } catch (e) { return ''; }
 }
+/* ---------- ローマ字 → かな ---------- */
+const RK_ = (function () {
+  const t = { a:'あ',i:'い',u:'う',e:'え',o:'お' };
+  const rows = { k:'かきくけこ', g:'がぎぐげご', s:'さしすせそ', z:'ざじずぜぞ', t:'たちつてと', d:'だぢづでど', n:'なにぬねの',
+    h:'はひふへほ', b:'ばびぶべぼ', p:'ぱぴぷぺぽ', m:'まみむめも', r:'らりるれろ' };
+  Object.keys(rows).forEach(c => 'aiueo'.split('').forEach((v, i) => t[c + v] = rows[c][i]));
+  Object.assign(t, { shi:'し', chi:'ち', tsu:'つ', fu:'ふ', ji:'じ', ya:'や', yu:'ゆ', yo:'よ', wa:'わ', wo:'を', la:'ら', li:'り', lu:'る', le:'れ', lo:'ろ', va:'ば', vi:'び', vu:'ぶ', ve:'べ', vo:'ぼ', si:'し', ti:'ち', tu:'つ', hu:'ふ', zi:'じ', di:'ぢ', du:'づ', ye:'いぇ', fa:'ふぁ', fi:'ふぃ', fe:'ふぇ', fo:'ふぉ', je:'じぇ', she:'しぇ', che:'ちぇ', ti_:'てぃ' });
+  const yo = { ky:'き', gy:'ぎ', ny:'に', hy:'ひ', by:'び', py:'ぴ', my:'み', ry:'り', sy:'し', zy:'じ', ty:'ち', dy:'ぢ', jy:'じ' };
+  Object.keys(yo).forEach(c => { t[c + 'a'] = yo[c] + 'ゃ'; t[c + 'u'] = yo[c] + 'ゅ'; t[c + 'o'] = yo[c] + 'ょ'; });
+  ['sh','ch','j'].forEach(c => { const b = { sh:'し', ch:'ち', j:'じ' }[c]; t[c + 'a'] = b + 'ゃ'; t[c + 'u'] = b + 'ゅ'; t[c + 'o'] = b + 'ょ'; });
+  return t;
+})();
+function romaWord_(w) {
+  const s = w.toLowerCase(); let out = '', i = 0;
+  while (i < s.length) {
+    const c = s[i], nx = s[i + 1];
+    if (c === '-') { out += 'ー'; i++; continue; }
+    if (c === "'") { i++; continue; }
+    if (c === nx && /[bcdfghjkmpqrstvwxyz]/.test(c)) { out += 'っ'; i++; continue; }
+    if (c === 't' && nx === 'c' && s[i + 2] === 'h') { out += 'っ'; i++; continue; }
+    let hit = '';
+    for (const n of [3, 2, 1]) { const k = s.substr(i, n); if (RK_[k]) { hit = k; break; } }
+    if (hit) { out += RK_[hit]; i += hit.length; continue; }
+    if (c === 'n' && (!nx || !/[aiueoy]/.test(nx))) { out += 'ん'; i++; continue; }
+    return null;
+  }
+  return out;
+}
+function isRomaji_(t) { t = String(t || ''); return !isJa_(t) && (t.match(/[a-z]/gi) || []).length >= 3; }
+/** ローマ字の文をかなに直す。直せない言葉（英語など）はそのまま残す。直せた割合も返す */
+function romaToKana_(t) {
+  let ok = 0, all = 0;
+  let s = String(t).replace(/[A-Za-z'\-]+/g, w => { all++; const k = romaWord_(w); if (k === null) return w; ok++; return k; });
+  s = s.replace(/\.\s*/g, '。').replace(/,\s*/g, '、').replace(/!\s*/g, '！').replace(/\?\s*/g, '？');
+  s = s.replace(/([぀-ヿ。、ー])\s+(?=[぀-ヿ])/g, '$1');
+  return { text: s, rate: all ? ok / all : 0 };
+}
+
 function translate_(r) {
   if (!r.contentJa) r.contentJa = toJa_(r.content);
   if (!r.actionNoteJa) r.actionNoteJa = toJa_(r.actionNote);
@@ -158,13 +205,13 @@ function apiInit() {
   return { master: master_().map(m => ({ name: m.name, dept: m.dept, role: m.role })), lists: lists_(), me: me ? me.name : '' };
 }
 
-function apiList(month) {
+function apiList(month, user) {
   const v = sheet_().getDataRange().getDisplayValues().slice(1);
   const login = me_();
-  const list = v.filter(r => r[0] && String(r[3]).slice(0, 7) === month).map(toObj_);
+  const list = v.filter(r => r[0] && String(r[3]).slice(0, 7) === month).map(toObj_).filter(r => !r.canceled);
   // 作業員は自分が送信した記録だけ見られる
-  // 会社アカウントで本人と分からない人には何も返さない
-  if (!login) return [];
+  // メールアドレス未登録（QRコードで開いて名前を選ぶ使い方）のときは、選んだ名前の記録だけ返す
+  if (!login) return user ? list.filter(r => r.name === user) : [];
   return login.role === '作業員' ? list.filter(r => r.name === login.name) : list;
 }
 
@@ -197,6 +244,21 @@ function apiSave(rec, user) {
     r.checker = checker_(m);
     sheet_().appendRow(toRow_(r));
     return r;
+  } finally { lock.releaseLock(); }
+}
+
+/** 作業員が自分の記録を取り消す（行は残し「取消」に○を付ける。集計アプリでは表示されなくなる） */
+function apiCancel(id, user) {
+  const login = me_();
+  if (login) user = login.name;
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const f = find_(id);
+    if (!f) throw new Error('記録が見つかりません');
+    if (f.rec.name !== user) throw new Error('他の人の記録は取り消せません');
+    f.rec.canceled = true; f.rec.updatedAt = now_();
+    f.sh.getRange(f.rowNo, 1, 1, FIELDS.length).setValues([toRow_(f.rec)]);
+    return true;
   } finally { lock.releaseLock(); }
 }
 
