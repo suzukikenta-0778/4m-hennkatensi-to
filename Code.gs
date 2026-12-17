@@ -256,6 +256,7 @@ function apiCancel(id, user) {
     const f = find_(id);
     if (!f) throw new Error('記録が見つかりません');
     if (f.rec.name !== user) throw new Error('他の人の記録は取り消せません');
+    if (f.rec.mgrBy) throw new Error('確認印が押された記録は取り消せません');
     f.rec.canceled = true; f.rec.updatedAt = now_();
     f.sh.getRange(f.rowNo, 1, 1, FIELDS.length).setValues([toRow_(f.rec)]);
     return true;
