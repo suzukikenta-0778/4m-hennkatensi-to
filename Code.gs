@@ -13,7 +13,7 @@ const FIELDS = [
   ['mgrBy','課長'],['mgrAt','課長確認日時'],['mgrComment','課長コメント'],
   ['qaBy','品管'],['qaAt','品管確認日時'],['qaComment','品管コメント'],['notes','追記'],
   ['status','状態'],['createdAt','登録日時'],['updatedAt','更新日時'],
-  ['canceled','取消']   // 列を足すときは必ず最後に足す（既存の行がずれないように）
+  ['canceled','取消'],['photos','写真']   // 列を足すときは必ず最後に足す（既存の行がずれないように）
 ];
 const BOOL = ['qDim','qOut','qTry','qcNeed','canceled'];
 const CLEAR = ['retComment','retBy','mgrBy','mgrAt','mgrComment','qaBy','qaAt','qaComment'];
@@ -235,6 +235,7 @@ function apiSave(rec, user) {
       f.rec.checker = checker_(m);
       CLEAR.forEach(k => f.rec[k] = '');
       f.rec.updatedAt = now_();
+      f.rec.photos = photos_(f.rec.id, rec.photoAdd, rec.photoDel);
       f.sh.getRange(f.rowNo, 1, 1, FIELDS.length).setValues([toRow_(f.rec)]);
       return f.rec;
     }
@@ -242,6 +243,7 @@ function apiSave(rec, user) {
     keep.forEach(k => r[k] = rec[k]);
     r.machineName = machineName_(r.machine);
     r.checker = checker_(m);
+    r.photos = photos_(r.id, rec.photoAdd, []);
     sheet_().appendRow(toRow_(r));
     return r;
   } finally { lock.releaseLock(); }
@@ -284,4 +286,92 @@ function checker_(m) {
   if (m.role === '課長') return by('部長');
   if (m.role === '部長') return by('課長');
   return by('課長');
+}
+
+/* ---------- 毎朝のメール通知 ----------
+ * 新しい記入があった日だけ、毎朝7:30ごろ（7:15〜7:45の間）に下のアドレスへメールを送ります。
+ * 使い始めるとき：上の関数の選択で setupNotify を選んで「実行」を1回押し、許可を出してください。
+ * 止めたいとき：stopNotify を1回実行します。 */
+const NOTIFY_TO = 'k.suzuki@stk-net.biz';
+const SHUKEI_URL = 'https://claude.ai/artifact/PmMceeTJ6GcZgu2dQRghVC';
+
+function setupNotify() {
+  stopNotify();
+  ScriptApp.newTrigger('dailyNotify').timeBased().atHour(7).nearMinute(30).everyDays(1).inTimezone(TZ).create();
+  PropertiesService.getScriptProperties().setProperty('notifyLast', String(Date.now()));
+  return '毎朝7:30ごろの通知を設定しました（送り先：' + NOTIFY_TO + '）';
+}
+function stopNotify() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'dailyNotify').forEach(t => ScriptApp.deleteTrigger(t));
+}
+function toTime_(v) {
+  if (v instanceof Date) return v.getTime();
+  const m = String(v || '').match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})\D+(\d{1,2}):(\d{2})/);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : 0;
+}
+function dailyNotify() {
+  const props = PropertiesService.getScriptProperties();
+  const last = +(props.getProperty('notifyLast') || 0), now = Date.now();
+  const sh = sheet_(), vals = sh.getDataRange().getValues().slice(1), disp = sh.getDataRange().getDisplayValues().slice(1);
+  const ci = FIELDS.findIndex(f => f[0] === 'createdAt');
+  const list = disp.map((r, i) => ({ o: toObj_(r), t: toTime_(vals[i][ci]) }))
+    .filter(x => x.o.id && !x.o.canceled && x.t > last && x.t <= now).map(x => x.o);
+  props.setProperty('notifyLast', String(now));
+  if (!list.length) return '新しい記入はありません';
+  const body = ['異常・4M変化点管理記録に、新しい記入が ' + list.length + ' 件あります。', '',
+    ...list.map(r => '・' + r.date + ' ' + r.time + '　' + r.name + '　' + (r.part || '') + ' ' + (r.machine || '') + '\n　' + String(r.contentJa || r.content || '').slice(0, 80)),
+    '', '集計アプリで確認してください：', SHUKEI_URL].join('\n');
+  MailApp.sendEmail({ to: NOTIFY_TO, subject: '【4M変化点】新しい記入 ' + list.length + ' 件', body: body });
+  return list.length + ' 件を通知しました';
+}
+
+/* ---------- 写真 ----------
+ * 写真の元データは Google ドライブのフォルダ「4M変化点_写真」に保存します。
+ * 集計アプリが取り込むまでのあいだ、「写真」シートにも同じ画像を文字にして置いておきます
+ * （集計アプリが取り込むと、その文字は消して「取込」に「済」が入ります）。 */
+const PHOTO_SHEET = '写真', PHOTO_HEAD = ['記録ID','種類','ファイルID','登録日時','取込','画像1','画像2','画像3','画像4','画像5','画像6','画像7','画像8'];
+const PHOTO_MAX = 5, CHUNK = 45000;
+function photoSheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(PHOTO_SHEET);
+  if (!sh) { sh = ss.insertSheet(PHOTO_SHEET); sh.getRange(1, 1, 1, PHOTO_HEAD.length).setValues([PHOTO_HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function photoFolder_() {
+  const name = '4M変化点_写真', ss = SpreadsheetApp.getActive();
+  const ps = DriveApp.getFileById(ss.getId()).getParents(), parent = ps.hasNext() ? ps.next() : DriveApp.getRootFolder();
+  const it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
+/** 写真を足したり消したりして、記録シートに書く「写真」の文字（例：発生2・処置1）を返す */
+function photos_(id, add, del) {
+  add = add || []; del = del || [];
+  if (!add.length && !del.length) { const f = find_(id); return f ? (f.rec.photos || '') : ''; }
+  const sh = photoSheet_();
+  let rows = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues() : [];
+  // 消す（下の行から）
+  for (let i = rows.length - 1; i >= 0; i--) {
+    if (rows[i][0] === id && del.includes(rows[i][1])) {
+      try { DriveApp.getFileById(rows[i][2]).setTrashed(true); } catch (e) {}
+      sh.deleteRow(i + 2);
+    }
+  }
+  rows = rows.filter(r => !(r[0] === id && del.includes(r[1])));
+  const cnt = { '発生': 0, '処置': 0 };
+  rows.forEach(r => { if (r[0] === id && cnt[r[1]] != null) cnt[r[1]]++; });
+  if (add.length) {
+    const folder = photoFolder_(), out = [];
+    add.forEach(p => {
+      if (cnt[p.type] == null || cnt[p.type] >= PHOTO_MAX) return;
+      const b64 = String(p.data || '').replace(/^data:image\/\w+;base64,/, '');
+      if (!b64) return;
+      cnt[p.type]++;
+      const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', id + '_' + p.type + cnt[p.type] + '.jpg'));
+      const chunks = [];
+      for (let i = 0; i < 8; i++) chunks.push(b64.slice(i * CHUNK, (i + 1) * CHUNK));
+      out.push([id, p.type, file.getId(), now_(), ''].concat(chunks));
+    });
+    if (out.length) sh.getRange(sh.getLastRow() + 1, 1, out.length, PHOTO_HEAD.length).setValues(out);
+  }
+  return [cnt['発生'] ? '発生' + cnt['発生'] : '', cnt['処置'] ? '処置' + cnt['処置'] : ''].filter(Boolean).join('・');
 }
